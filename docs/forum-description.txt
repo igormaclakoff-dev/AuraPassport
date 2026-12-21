@@ -28,9 +28,10 @@
 [HR][/HR]
 [CENTER][SIZE=5][B][COLOR=#FBBF24]Скриншоты[/COLOR][/B][/SIZE][/CENTER]
 
-[CENTER][IMG]https://raw.githubusercontent.com/igormaclakoff-dev/AuraPassport/main/docs/screenshots/passport-gui.png[/IMG]
-[IMG]https://raw.githubusercontent.com/igormaclakoff-dev/AuraPassport/main/docs/screenshots/police-id-gui.png[/IMG]
-[SIZE=2][COLOR=#9E9E9E]Интерфейс документа: страница, фото владельца и поля-иконки — паспорт и удостоверение МВД[/COLOR][/SIZE][/CENTER]
+[CENTER][img]https://raw.githubusercontent.com/igormaclakoff-dev/AuraPassport/main/docs/screenshots/passport-gui.png[/img]
+[img]https://raw.githubusercontent.com/igormaclakoff-dev/AuraPassport/main/docs/screenshots/police-id-gui.png[/img]
+[SIZE=2][COLOR=#9E9E9E]Интерфейс документа: страница, фото владельца и поля-иконки — паспорт и удостоверение МВД[/COLOR][/SIZE]
+[URL='https://github.com/igormaclakoff-dev/AuraPassport/tree/main/docs/screenshots']Скриншоты на GitHub[/URL][/CENTER]
 
 [HR][/HR]
 [CENTER][SIZE=5][B][COLOR=#FBBF24]Команды[/COLOR][/B][/SIZE][/CENTER]
