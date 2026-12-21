@@ -112,6 +112,11 @@
 [TD]aurapassport.police[/TD]
 [/TR]
 [TR]
+[TD]/passport pack [вкл|выкл|загрузить|статус][/TD]
+[TD]Включить или выключить автозагрузку ресурспака при входе, загрузить пак сейчас или посмотреть статус; без аргумента переключает автозагрузку[/TD]
+[TD]aurapassport.use[/TD]
+[/TR]
+[TR]
 [TD]/passport close[/TD]
 [TD]Закрыть открытый документ[/TD]
 [TD]aurapassport.use[/TD]
@@ -284,13 +289,15 @@
 [HR][/HR]
 [CENTER][SIZE=5][B][COLOR=#FBBF24]Ресурспак[/COLOR][/B][/SIZE][/CENTER]
 
-[COLOR=#E0E0E0]Для отображения пиксельных страниц документов, обложек и сканеров используется ресурспак AuraPassport-ResourcePack.zip. Без ресурспака плагин работает, но предметы и GUI будут выглядеть ванильными.[/COLOR]
+[COLOR=#E0E0E0]Плагин сам генерирует ресурспак AuraPassport-ResourcePack.zip при запуске сервера: рисует текстуры страниц, иконок, обложек и сканеров, собирает модели и кладёт распакованный пак и ZIP в plugins/AuraPassport/, а затем раздаёт архив игрокам через встроенный HTTP-сервер. При сборке плагина ресурспак не создаётся.[/COLOR]
 
-[LIST=1]
-[*]Скачайте AuraPassport-ResourcePack.zip из раздела Releases репозитория.
-[*]Положите архив в папку resourcepacks вашего Minecraft 1.21.7 и включите его в настройках.
-[*]Перезапустите игру, если ресурспак уже был открыт при копировании.
+[LIST]
+[*][B][COLOR=#38BDF8]Автозагрузка при входе[/COLOR][/B] — игрок один раз вводит /passport pack (или /passport pack on), и при следующем входе сервер автоматически отправляет ему ресурспак. Выключить — /passport pack off.
+[*][B][COLOR=#38BDF8]Загрузить сразу[/COLOR][/B] — /passport pack send; посмотреть статус и адрес — /passport pack status.
+[*][B][COLOR=#38BDF8]Вручную[/COLOR][/B] — AuraPassport-ResourcePack.zip также приложен к разделу Releases: скачайте, положите в папку resourcepacks Minecraft 1.21.7 и включите в настройках.
 [/LIST]
+
+[COLOR=#E0E0E0]Настройки раздачи находятся в секции resource-pack файла config.yml: enabled, auto-load-on-join, required, prompt, url (внешняя ссылка вместо встроенного сервера), public-host (IP или домен сервера, который увидят игроки), http.host, http.port (по умолчанию 8123) и http.path. Порт HTTP-сервера должен быть открыт для игроков. Без ресурспака плагин работает, но предметы и GUI будут выглядеть ванильными.[/COLOR]
 
 [HR][/HR]
 [CENTER][SIZE=5][B][COLOR=#FBBF24]Установка[/COLOR][/B][/SIZE][/CENTER]
@@ -298,9 +305,9 @@
 [LIST=1]
 [*]Скачайте AuraPassport-1.0.0.jar из раздела Releases.
 [*]Положите jar в папку plugins вашего Paper-сервера.
-[*]Перезапустите сервер — плагин создаст plugins/AuraPassport/config.yml.
-[*]Установите ресурспак AuraPassport-ResourcePack.zip на клиенты игроков.
-[*]При необходимости настройте документы, сканеры, GUI и права в config.yml.
+[*]Перезапустите сервер — плагин создаст plugins/AuraPassport/config.yml и сгенерирует ресурспак в plugins/AuraPassport/AuraPassport-ResourcePack.zip.
+[*]При необходимости задайте в config.yml секцию resource-pack (public-host — IP или домен сервера, порт встроенного HTTP-сервера по умолчанию 8123 должен быть открыт в файрволе) и настройте документы, сканеры, GUI и права.
+[*]Игроки включают автозагрузку пакета командой /passport pack — при следующем входе ресурспак загрузится автоматически.
 [/LIST]
 
 [HR][/HR]
@@ -312,6 +319,7 @@
 [*]ПКМ по документу открывает пиксельный GUI: фото владельца в рамке, поля-иконки со значениями, номер и статус.
 [*]Показ документа (/passport show) отправляет документ другому игроку; тот может подтвердить показ или отказаться.
 [*]Сотрудник с правом aurapassport.police требует документы (/passport demand), проверяет их (/passport check) или сканирует сканером — результат показывается в окне проверки.
+[*]Ресурспак сервер генерирует при запуске и раздаёт игрокам: команда /passport pack включает автозагрузку при входе и сразу отправляет пак.
 [/LIST]
 
 [HR][/HR]
@@ -320,6 +328,7 @@
 [LIST]
 [*][B][COLOR=#38BDF8]documents[/COLOR][/B] — описание всех 20 документов: название, ведомство, модель, формат номера, псевдонимы, звания, должности и поля.
 [*][B][COLOR=#38BDF8]scanners[/COLOR][/B] — ведомственные сканеры документов: название, модель, ведомство, право и кулдаун.
+[*][B][COLOR=#38BDF8]resource-pack[/COLOR][/B] — генерация и раздача ресурспака при запуске сервера: enabled, auto-load-on-join, required, prompt, url, public-host и http (host, port, path).
 [*][B][COLOR=#38BDF8]gui и scanner-gui[/COLOR][/B] — заголовки, подписи полей и подсказки GUI документа и окна сканера.
 [*][B][COLOR=#38BDF8]join[/COLOR][/B] — автозапуск заполнения при входе, задержка и пропуск игроков с готовым паспортом.
 [*][B][COLOR=#38BDF8]wizard и validation[/COLOR][/B] — слова отмены и правила проверки ФИО, возраста и пола.
@@ -342,7 +351,7 @@
 
 [CODE]gradle build[/CODE]
 
-[COLOR=#E0E0E0]Готовый jar появится в build/libs/AuraPassport-1.0.0.jar.[/COLOR]
+[COLOR=#E0E0E0]Готовый jar появится в build/libs/AuraPassport-1.0.0.jar. Ресурспак при сборке не создаётся — плагин генерирует его при запуске сервера.[/COLOR]
 
 [HR][/HR]
 [CENTER][COLOR=#9E9E9E]Исходный код: [URL='https://github.com/igormaclakoff-dev/AuraPassport']GitHub - igormaclakoff-dev/AuraPassport: Плагин для Paper 1.21.x: документы для RP-серверов — 20 видов документов, заполнение через чат, пиксельный GUI с фото скина, показ, требование и проверка документов. Студия AuraCode (IgMacla).[/URL]

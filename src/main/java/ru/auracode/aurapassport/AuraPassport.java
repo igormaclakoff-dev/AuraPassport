@@ -12,6 +12,7 @@ import ru.auracode.aurapassport.listeners.PassportItemListener;
 import ru.auracode.aurapassport.listeners.PlayerJoinListener;
 import ru.auracode.aurapassport.listeners.ScannerListener;
 import ru.auracode.aurapassport.manager.DemandService;
+import ru.auracode.aurapassport.resourcepack.ResourcePackService;
 import ru.auracode.aurapassport.scanner.ScanGui;
 import ru.auracode.aurapassport.scanner.ScannerItems;
 import ru.auracode.aurapassport.scanner.ScannerRegistry;
@@ -30,6 +31,7 @@ public final class AuraPassport extends JavaPlugin {
     private ScanGui scanGui;
     private PassportWizard wizard;
     private DemandService demands;
+    private ResourcePackService resourcePack;
 
     @Override
     public void onEnable() {
@@ -44,8 +46,10 @@ public final class AuraPassport extends JavaPlugin {
         this.scanGui = new ScanGui(this);
         this.wizard = new PassportWizard(this);
         this.demands = new DemandService(this);
+        this.resourcePack = new ResourcePackService(this);
         this.registerCommand();
         this.registerListeners();
+        this.resourcePack.enable();
         this.getLogger().info("AuraPassport включён.");
     }
 
@@ -56,6 +60,9 @@ public final class AuraPassport extends JavaPlugin {
         }
         if (this.scanGui != null) {
             this.scanGui.closeAll();
+        }
+        if (this.resourcePack != null) {
+            this.resourcePack.disable();
         }
         if (this.passportManager != null) {
             this.passportManager.save();
@@ -79,6 +86,7 @@ public final class AuraPassport extends JavaPlugin {
         this.getServer().getPluginManager().registerEvents(new PassportGuiListener(this), this);
         this.getServer().getPluginManager().registerEvents(new ScannerListener(this), this);
         this.getServer().getPluginManager().registerEvents(this.scanGui, this);
+        this.getServer().getPluginManager().registerEvents(this.resourcePack, this);
     }
 
     public void reloadPlugin() {
@@ -87,6 +95,7 @@ public final class AuraPassport extends JavaPlugin {
         this.documents.load();
         this.scanners.load();
         this.passportManager.reload();
+        this.resourcePack.reload();
     }
 
     public MessageStore getMessages() {
@@ -127,5 +136,9 @@ public final class AuraPassport extends JavaPlugin {
 
     public DemandService getDemands() {
         return this.demands;
+    }
+
+    public ResourcePackService getResourcePack() {
+        return this.resourcePack;
     }
 }

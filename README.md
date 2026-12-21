@@ -59,6 +59,7 @@
 | `/passport scanner <id> [игрок]` | Выдать сканер ведомства | `aurapassport.police` |
 | `/passport scanners` | Список сканеров и их id | `aurapassport.use` |
 | `/passport scan <игрок>` | Отсканировать документы сканером в руке | `aurapassport.police` |
+| `/passport pack [on\|off\|send\|status]` | Включить/выключить автозагрузку ресурспака при входе, загрузить пак сейчас или посмотреть статус; без аргумента переключает автозагрузку | `aurapassport.use` |
 | `/passport close` | Закрыть открытый документ | `aurapassport.use` |
 | `/passport reload` | Перечитать конфигурацию | `aurapassport.admin` |
 
@@ -108,13 +109,13 @@
 
 ## 🖼️ Ресурспак
 
-Для отображения пиксельных страниц документов, обложек и сканеров используется ресурспак **AuraPassport-ResourcePack.zip**:
+Плагин сам генерирует ресурспак **AuraPassport-ResourcePack.zip** при запуске сервера: рисует текстуры страниц, иконок, обложек и сканеров, собирает определения предметов и моделей, кладёт распакованный пак и ZIP в `plugins/AuraPassport/`, поднимает встроенный HTTP-сервер и раздаёт архив игрокам. При сборке плагина ресурспак не создаётся.
 
-1. Скачайте `AuraPassport-ResourcePack.zip` из раздела [Releases](https://github.com/igormaclakoff-dev/AuraPassport/releases).
-2. Положите архив в папку `resourcepacks` вашего Minecraft 1.21.7 и включите его в настройках.
-3. Перезапустите игру, если ресурспак уже был открыт при копировании.
+- **Автозагрузка при входе** — включите один раз командой `/passport pack` (или `/passport pack on`): при следующем входе сервер автоматически отправит пак игроку. Выключить — `/passport pack off`.
+- **Загрузить сразу** — `/passport pack send`, статус и адрес — `/passport pack status`.
+- **Вручную** — `AuraPassport-ResourcePack.zip` также приложен к [Releases](https://github.com/igormaclakoff-dev/AuraPassport/releases): скачайте, положите в папку `resourcepacks` Minecraft 1.21.7 и включите в настройках.
 
-Без ресурспака плагин работает, но предметы и GUI будут выглядеть ванильными.
+Настройки раздачи находятся в секции `resource-pack` файла `config.yml`: `enabled`, `auto-load-on-join`, `required`, `prompt`, `url` (внешняя ссылка вместо встроенного сервера), `public-host` (IP или домен сервера, который увидят игроки), `http.host`, `http.port` (по умолчанию `8123`), `http.path`. Порт HTTP-сервера должен быть открыт для игроков. Без ресурспака плагин работает, но предметы и GUI будут выглядеть ванильными.
 
 ---
 
@@ -122,9 +123,9 @@
 
 1. Скачайте `AuraPassport-1.0.0.jar` из раздела [Releases](https://github.com/igormaclakoff-dev/AuraPassport/releases).
 2. Положите jar в папку `plugins/` вашего Paper-сервера.
-3. Перезапустите сервер — плагин создаст `plugins/AuraPassport/config.yml`.
-4. Установите ресурспак `AuraPassport-ResourcePack.zip` на клиенты игроков.
-5. При необходимости настройте документы, сканеры, GUI и права.
+3. Перезапустите сервер — плагин создаст `plugins/AuraPassport/config.yml` и сгенерирует ресурспак в `plugins/AuraPassport/AuraPassport-ResourcePack.zip`.
+4. При необходимости задайте в `config.yml` секцию `resource-pack` (`public-host` — IP или домен сервера, порт встроенного HTTP-сервера по умолчанию `8123` должен быть открыт в файрволе) и настройте документы, сканеры, GUI и права.
+5. Игроки включают автозагрузку пакета командой `/passport pack` — при следующем входе ресурспак загрузится автоматически.
 
 **Требования:** Paper 1.21.x (api-version 1.21), Java 21+, клиент Minecraft 1.21.7 для ресурспака.
 
@@ -136,24 +137,18 @@
 gradle build
 ```
 
-Команда собирает jar (`build/libs/AuraPassport-1.0.0.jar`) и автоматически генерирует ресурспак задачей `generateResourcePack`: рисует текстуры страниц, иконок, обложек и сканеров, создаёт определения предметов и моделей, обновляет превью в `docs/` и пересобирает `docs/AuraPassport-ResourcePack.zip`.
-
-Отдельный запуск только генерации ресурспака:
-
-```bash
-gradle generateResourcePack
-```
+Команда собирает только jar (`build/libs/AuraPassport-1.0.0.jar`). Ресурспак при сборке не генерируется: это делает сам плагин при запуске сервера (`ResourcePackService` и генератор в пакете `generator`).
 
 ---
 
 ## 📁 Структура
 
 - `src/main/java/ru/auracode/aurapassport` — исходный код плагина.
-- `src/main/resources/config.yml` — документы, сканеры, GUI, мастер, проверки и сообщения.
-- `src/generator/java/ru/auracode/aurapassport/generator` — генератор ресурспака на Java (текстуры, модели, превью, ZIP).
-- `resourcepack/AuraPassport` — сгенерированный ресурспак (результат `generateResourcePack`).
-- `docs/` — превью документов, BB-код описания и собранный `AuraPassport-ResourcePack.zip`.
-- `build.gradle` — сборка плагина и задача `generateResourcePack`.
+- `src/main/java/ru/auracode/aurapassport/generator` — генератор ресурспака на Java (текстуры, модели, ZIP).
+- `src/main/java/ru/auracode/aurapassport/resourcepack` — генерация при запуске сервера, встроенный HTTP-сервер, отправка пака игрокам и автозагрузка при входе.
+- `src/main/resources/config.yml` — документы, сканеры, GUI, мастер, проверки, раздача ресурспака и сообщения.
+- `resourcepack/AuraPassport` и `docs/` — эталонные сгенерированные ассеты, превью документов, BB-код описания и архив для релиза.
+- `build.gradle` — сборка jar.
 
 ---
 

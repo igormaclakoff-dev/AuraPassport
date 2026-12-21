@@ -28,7 +28,7 @@ import java.util.UUID;
 
 public class PassportCommand implements CommandExecutor, TabCompleter {
     private static final List<String> SUBCOMMANDS = Arrays.asList(
-            "create", "edit", "show", "demand", "check", "item", "give", "docs", "scanner", "scanners", "scan", "close", "cancel", "reload");
+            "create", "edit", "show", "demand", "check", "item", "give", "docs", "scanner", "scanners", "scan", "pack", "close", "cancel", "reload");
     private final AuraPassport plugin;
     private final Map<UUID, Long> showCooldowns = new HashMap<>();
 
@@ -71,6 +71,7 @@ public class PassportCommand implements CommandExecutor, TabCompleter {
             case "scanner", "сканер" -> this.handleScanner(sender, args);
             case "scanners", "сканеры" -> this.handleScanners(sender);
             case "scan", "сканировать" -> this.handleScan(sender, args);
+            case "pack", "resourcepack", "rp", "пак", "ресурспак" -> this.handlePack(sender, args);
             case "close", "закрыть" -> this.handleClose(sender);
             case "reload" -> this.handleReload(sender);
             default -> this.send(sender, "messages.unknown-subcommand",
@@ -543,6 +544,67 @@ public class PassportCommand implements CommandExecutor, TabCompleter {
         }
     }
 
+    private void handlePack(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player player)) {
+            this.send(sender, "messages.player-only", "<#F87171>› <#CBD5E1>Команда доступна только игрокам.");
+            return;
+        }
+        if (!this.hasPermission(player, "aurapassport.use")) {
+            return;
+        }
+        ru.auracode.aurapassport.resourcepack.ResourcePackService pack = this.plugin.getResourcePack();
+        String usage = "<#64748B>Использование: <#38BDF8>/passport pack <вкл|выкл|загрузить|статус> <#64748B>— без аргумента переключает автозагрузку.";
+        String act = args.length >= 2 ? args[1].toLowerCase(Locale.ROOT) : "";
+        if (act.isEmpty()) {
+            boolean on = pack.toggleAuto(player);
+            if (on) {
+                this.send(player, "messages.resourcepack.auto-on",
+                        "<#4ADE80>› <#CBD5E1>Автозагрузка ресурспака при входе включена — ресурспак отправлен.");
+                if (!pack.send(player)) {
+                    this.send(player, "messages.resourcepack.not-ready",
+                            "<#F87171>› <#CBD5E1>Ресурспак ещё не готов или отключён в конфигурации.");
+                }
+            } else {
+                this.send(player, "messages.resourcepack.auto-off",
+                        "<#FBBF24>› <#CBD5E1>Автозагрузка ресурспака при входе выключена.");
+            }
+            return;
+        }
+        switch (act) {
+            case "on", "вкл", "включить", "true" -> {
+                pack.enableAuto(player);
+                this.send(player, "messages.resourcepack.auto-on",
+                        "<#4ADE80>› <#CBD5E1>Автозагрузка ресурспака при входе включена — ресурспак отправлен.");
+                if (!pack.send(player)) {
+                    this.send(player, "messages.resourcepack.not-ready",
+                            "<#F87171>› <#CBD5E1>Ресурспак ещё не готов или отключён в конфигурации.");
+                }
+            }
+            case "off", "выкл", "выключить", "false" -> {
+                pack.disableAuto(player);
+                this.send(player, "messages.resourcepack.auto-off",
+                        "<#FBBF24>› <#CBD5E1>Автозагрузка ресурспака при входе выключена.");
+            }
+            case "send", "загрузить", "сейчас" -> {
+                if (pack.send(player)) {
+                    this.send(player, "messages.resourcepack.sending",
+                            "<#38BDF8>› <#CBD5E1>Отправляю ресурспак.");
+                } else {
+                    this.send(player, "messages.resourcepack.not-ready",
+                            "<#F87171>› <#CBD5E1>Ресурспак ещё не готов или отключён в конфигурации.");
+                }
+            }
+            case "status", "статус" -> {
+                String path = pack.isAuto(player) ? "messages.resourcepack.status-on" : "messages.resourcepack.status-off";
+                String fallback = pack.isAuto(player)
+                        ? "<#64748B>Ресурспак: <#4ADE80>автозагрузка при входе включена <#64748B>· <#38BDF8>{url}"
+                        : "<#64748B>Ресурспак: <#FBBF24>автозагрузка при входе выключена <#64748B>· <#38BDF8>{url}";
+                this.send(player, path, fallback, "url", pack.isReady() && !pack.getUrl().isEmpty() ? pack.getUrl() : "недоступен");
+            }
+            default -> this.send(player, "messages.resourcepack.usage", usage);
+        }
+    }
+
     private void handleReload(CommandSender sender) {
         if (!this.hasPermission(sender, "aurapassport.admin")) {
             return;
@@ -579,6 +641,16 @@ public class PassportCommand implements CommandExecutor, TabCompleter {
                 || sub.equals("check") || sub.equals("inspect") || sub.equals("проверить");
         boolean scannerSub = sub.equals("scanner") || sub.equals("сканер");
         boolean scanSub = sub.equals("scan") || sub.equals("сканировать");
+        boolean packSub = sub.equals("pack") || sub.equals("resourcepack") || sub.equals("rp")
+                || sub.equals("пак") || sub.equals("ресурспак");
+        if (packSub) {
+            if (args.length == 2) {
+                StringUtil.copyPartialMatches(args[1], Arrays.asList("on", "off", "send", "status"), completions);
+                Collections.sort(completions);
+                return completions;
+            }
+            return Collections.emptyList();
+        }
         List<String> names = new ArrayList<>();
         for (Player online : Bukkit.getOnlinePlayers()) {
             names.add(online.getName());

@@ -8,7 +8,7 @@ description: 'Документы для RP-серверов: паспорт, в�
 commands:
   passport:
     description: Документы игрока — открыть, заполнить, выдать, показать, потребовать
-    usage: /passport [create|edit|show|demand|check|give|docs|close|reload]
+    usage: /passport [create|edit|show|demand|check|give|docs|pack|close|reload]
     aliases: [pass, docs, паспорт]
     permission: aurapassport.use
 

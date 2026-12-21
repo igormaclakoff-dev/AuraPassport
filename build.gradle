@@ -22,28 +22,6 @@ java {
     }
 }
 
-sourceSets {
-    generator {
-        java.srcDir 'src/generator/java'
-    }
-}
-
-tasks.register('generateResourcePack', JavaExec) {
-    group = 'build'
-    description = 'Генерирует ресурспак AuraPassport: текстуры, модели, превью и ZIP в docs/'
-    classpath = sourceSets.generator.runtimeClasspath
-    mainClass = 'ru.auracode.aurapassport.generator.ResourcePackGenerator'
-    args projectDir.absolutePath
-    systemProperty 'java.awt.headless', 'true'
-    inputs.dir 'src/generator/java'
-    outputs.dir 'resourcepack/AuraPassport'
-    outputs.file 'docs/AuraPassport-ResourcePack.zip'
-}
-
-tasks.named('build') {
-    dependsOn 'generateResourcePack'
-}
-
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 21

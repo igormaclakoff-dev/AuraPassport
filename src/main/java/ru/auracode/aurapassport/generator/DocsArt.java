@@ -310,7 +310,9 @@ final class DocsArt {
         Art.fill(b, 34, 54, 36, 55, cyanD);
 
         Art.save(b, new File(texItemDir, "passport.png"));
-        Art.save(Art.scale(b, 6), new File(docsDir, "passport-cover-preview.png"));
+        if (docsDir != null) {
+            Art.save(Art.scale(b, 6), new File(docsDir, "passport-cover-preview.png"));
+        }
     }
 
     static void savePreview(BufferedImage page, File texItemDir, File docsDir) {
@@ -328,7 +330,9 @@ final class DocsArt {
             }
         }
         Art.drawFace(p, 37, 37);
-        Art.save(Art.scale(p, 4), new File(docsDir, "passport-gui-preview.png"));
+        if (docsDir != null) {
+            Art.save(Art.scale(p, 4), new File(docsDir, "passport-gui-preview.png"));
+        }
     }
 
     // ------------------------------------------------------------------ icons (base)
@@ -1300,7 +1304,9 @@ final class DocsArt {
         Art.px(b, 49, 52, ink);
 
         Art.save(b, new File(texItemDir, t.prefix + "_cover.png"));
-        Art.save(Art.scale(b, 6), new File(docsDir, "doc-" + t.id + "-cover.png"));
+        if (docsDir != null) {
+            Art.save(Art.scale(b, 6), new File(docsDir, "doc-" + t.id + "-cover.png"));
+        }
     }
 
     static String[] previewIcons(String id) {
@@ -1365,7 +1371,9 @@ final class DocsArt {
             }
             Art.drawFace(p, t.mirror ? 109 : 37, 37);
         }
-        Art.save(Art.scale(p, 3), new File(docsDir, "doc-" + t.id + "-gui.png"));
+        if (docsDir != null) {
+            Art.save(Art.scale(p, 3), new File(docsDir, "doc-" + t.id + "-gui.png"));
+        }
     }
 
     // ------------------------------------------------------------------ scanners
@@ -1441,12 +1449,16 @@ final class DocsArt {
         Art.px(b, 39, 1, acc);
 
         Art.save(b, new File(texItemDir, "scan_" + s.id + ".png"));
-        Art.save(Art.scale(b, 4), new File(docsDir, "scanner-" + s.id + ".png"));
+        if (docsDir != null) {
+            Art.save(Art.scale(b, 4), new File(docsDir, "scanner-" + s.id + ".png"));
+        }
     }
 
     static void buildScanners(File texItemDir, File docsDir) {
         texItemDir.mkdirs();
-        docsDir.mkdirs();
+        if (docsDir != null) {
+            docsDir.mkdirs();
+        }
         for (ScannerDef s : scannerDefs()) {
             saveScannerArt(s, texItemDir, docsDir);
         }
@@ -1456,7 +1468,9 @@ final class DocsArt {
 
     static void buildBase(File texItemDir, File docsDir) {
         texItemDir.mkdirs();
-        docsDir.mkdirs();
+        if (docsDir != null) {
+            docsDir.mkdirs();
+        }
         BufferedImage page = buildPage();
         saveTiles(page, texItemDir);
         saveIcons(texItemDir);
@@ -1466,7 +1480,9 @@ final class DocsArt {
 
     static void buildDocs(File texItemDir, File docsDir) {
         texItemDir.mkdirs();
-        docsDir.mkdirs();
+        if (docsDir != null) {
+            docsDir.mkdirs();
+        }
         saveFiller(texItemDir);
         for (Art.DocTheme t : Art.docThemes()) {
             if (t.vertical) {

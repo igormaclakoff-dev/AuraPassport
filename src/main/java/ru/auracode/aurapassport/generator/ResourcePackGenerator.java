@@ -58,7 +58,16 @@ public final class ResourcePackGenerator {
         generate(packDir, docsDir);
     }
 
-    static void generate(File packDir, File docsDir) throws IOException {
+    public static void generate(File packDir, File docsDir) throws IOException {
+        docsDir.mkdirs();
+        generatePack(packDir, new File(docsDir, "AuraPassport-ResourcePack.zip"), docsDir);
+    }
+
+    /**
+     * Генерирует распакованный ресурспак в packDir и собирает ZIP в zipFile.
+     * docsDir может быть null — тогда превью для документации не сохраняются.
+     */
+    public static File generatePack(File packDir, File zipFile, File docsDir) throws IOException {
         File assetsDir = new File(packDir, "assets" + File.separator + "aurapassport");
         File texItemDir = new File(assetsDir, "textures" + File.separator + "item");
         File itemsDir = new File(assetsDir, "items");
@@ -70,7 +79,9 @@ public final class ResourcePackGenerator {
         texItemDir.mkdirs();
         itemsDir.mkdirs();
         modelsDir.mkdirs();
-        docsDir.mkdirs();
+        if (docsDir != null) {
+            docsDir.mkdirs();
+        }
 
         DocsArt.buildBase(texItemDir, docsDir);
         DocsArt.buildDocs(texItemDir, docsDir);
@@ -86,10 +97,12 @@ public final class ResourcePackGenerator {
         if (pngCount != plan.size()) {
             throw new IllegalStateException("Текстур " + pngCount + ", а записей в плане " + plan.size());
         }
-        File zip = new File(docsDir, "AuraPassport-ResourcePack.zip");
-        zipDirectory(packDir, zip);
-        System.out.println("AuraPassport resource pack: " + plan.size() + " items/models, textures " + pngCount
-                + ", zip " + zip.length() + " bytes");
+        File parent = zipFile.getParentFile();
+        if (parent != null) {
+            parent.mkdirs();
+        }
+        zipDirectory(packDir, zipFile);
+        return zipFile;
     }
 
     private static List<Entry> buildPlan() {
