@@ -30,6 +30,17 @@
 
 ---
 
+## 🖼️ Скриншоты
+
+<p align="center">
+  <img src="docs/screenshots/passport-gui.png" width="49%" alt="GUI паспорта">
+  <img src="docs/screenshots/police-id-gui.png" width="49%" alt="GUI удостоверения МВД">
+</p>
+
+<p align="center"><sub>Интерфейс документа: страница, фото владельца и поля-иконки — паспорт и удостоверение МВД</sub></p>
+
+---
+
 ## 🎮 Команды
 
 | Команда | Описание | Право |
