@@ -125,7 +125,13 @@
 gradle build
 ```
 
-Готовый jar появится в `build/libs/AuraPassport-1.0.0.jar`.
+Команда собирает jar (`build/libs/AuraPassport-1.0.0.jar`) и автоматически генерирует ресурспак задачей `generateResourcePack`: рисует текстуры страниц, иконок, обложек и сканеров, создаёт определения предметов и моделей, обновляет превью в `docs/` и пересобирает `docs/AuraPassport-ResourcePack.zip`.
+
+Отдельный запуск только генерации ресурспака:
+
+```bash
+gradle generateResourcePack
+```
 
 ---
 
@@ -133,8 +139,10 @@ gradle build
 
 - `src/main/java/ru/auracode/aurapassport` — исходный код плагина.
 - `src/main/resources/config.yml` — документы, сканеры, GUI, мастер, проверки и сообщения.
-- `resourcepack/AuraPassport` — исходники ресурспака.
-- `docs/` — превью документов и собранный ресурспак.
+- `src/generator/java/ru/auracode/aurapassport/generator` — генератор ресурспака на Java (текстуры, модели, превью, ZIP).
+- `resourcepack/AuraPassport` — сгенерированный ресурспак (результат `generateResourcePack`).
+- `docs/` — превью документов, BB-код описания и собранный `AuraPassport-ResourcePack.zip`.
+- `build.gradle` — сборка плагина и задача `generateResourcePack`.
 
 ---
 
