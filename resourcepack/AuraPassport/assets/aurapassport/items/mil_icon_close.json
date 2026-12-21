@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "aurapassport:item/mil_icon_close"
+  },
+  "oversized_in_gui": true
+}

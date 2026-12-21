@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "aurapassport:item/rgv_page_14"
+  },
+  "oversized_in_gui": true
+}

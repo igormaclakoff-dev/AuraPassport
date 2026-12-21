@@ -1,0 +1,17 @@
+{
+  "gui_light": "front",
+  "textures": {
+    "layer0": "aurapassport:item/cus_page_38",
+    "particle": "#layer0"
+  },
+  "elements": [
+    {
+      "from": [-1, -1, 7.5],
+      "to": [17, 17, 8.5],
+      "faces": {
+        "south": { "uv": [0, 0, 16, 16], "texture": "#layer0" },
+        "north": { "uv": [0, 0, 16, 16], "texture": "#layer0" }
+      }
+    }
+  ]
+}

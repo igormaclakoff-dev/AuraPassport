@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "aurapassport:item/cus_icon_organ"
+  },
+  "oversized_in_gui": true
+}

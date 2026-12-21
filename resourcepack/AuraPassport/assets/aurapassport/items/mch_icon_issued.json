@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "aurapassport:item/mch_icon_issued"
+  },
+  "oversized_in_gui": true
+}

@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "aurapassport:item/law_page_44"
+  },
+  "oversized_in_gui": true
+}

@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "aurapassport:item/atn_icon_expiry"
+  },
+  "oversized_in_gui": true
+}

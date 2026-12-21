@@ -1,0 +1,1201 @@
+# ╔══════════════════════════════════════════════════════════════════════╗
+# ║  AuraPassport — паспорт для RP-серверов, Paper 1.21.x                ║
+# ║  Студия AuraCode                                                     ║
+# ║  Цвета: MiniMessage (<#RRGGBB>, <gradient:...>) или привычная запись ║
+# ║  &#RRGGBB / &a — плагин переводит её сам. Курсив не используется.   ║
+# ║  Палитра: текст #CBD5E1, структура #64748B, инфо #38BDF8,            ║
+# ║  успех #4ADE80, ошибка #F87171, акцент #FBBF24.                      ║
+# ╚══════════════════════════════════════════════════════════════════════╝
+
+join:
+  # Спрашивать паспорт при входе на сервер.
+  enabled: true
+  # true — сразу начинать заполнение через чат; false — присылать кнопку.
+  auto-start: true
+  delay-seconds: 2
+  # Не беспокоить игроков, у которых паспорт уже есть.
+  only-without-passport: true
+
+wizard:
+  cancel-words:
+    - отмена
+    - cancel
+    - стоп
+
+validation:
+  # ФИО: от 2 до 4 слов, буквы, пробелы и дефис.
+  full-name-pattern: '^[А-Яа-яЁёA-Za-z]+(?:[-\s][А-Яа-яЁёA-Za-z]+){1,3}$'
+  age-min: 14
+  age-max: 100
+
+passport:
+  # Формат номера паспорта (%06d — номер с ведущими нулями).
+  number-format: 'AP-%06d'
+  item:
+    material: PAPER
+    # Модель предмета из ресурспака (пиксельная обложка паспорта).
+    # Требует установленный ресурспак AuraPassport-ResourcePack.zip.
+    item-model: 'aurapassport:passport'
+    name: '<gradient:#FBBF24:#F97316>Паспорт гражданина</gradient>'
+    lore:
+      - '<#64748B>Номер: <#CBD5E1>{number}'
+      - '<#64748B>Владелец: <#38BDF8>{player}'
+      - '<#64748B>Нажмите, чтобы открыть.'
+
+# ═══ Документы ═══════════════════════════════════════════════════════════
+# Каждый документ — своя обложка-предмет, страница-GUI из 45 плиток и 8 иконок.
+# Модели берутся из ресурспака AuraPassport-ResourcePack.zip:
+#   items/<prefix>_page_00..44.json, <prefix>_icon_*.json, <prefix>_cover.json
+# model-prefix — префикс файлов в ресурспаке (у паспорта пусто: page_XX, icon_*).
+# Выдача: /passport give <id|алиас> [игрок] (другому игроку — право aurapassport.admin).
+# Показать: /passport show <игрок> [id|алиас], проверить: /passport check <игрок> [id|алиас].
+# ═══ Документы ═══════════════════════════════════════════════════════════
+# Каждый документ — своя обложка-предмет, страница-GUI из 45 плиток и 13 иконок,
+# свои поля (icon/title/value/lore) и свой срок действия.
+# Модели берутся из ресурспака AuraPassport-ResourcePack.zip:
+#   items/<prefix>_page_00..44.json, <prefix>_icon_*.json, <prefix>_cover.json
+# model-prefix — префикс файлов в ресурспаке (у паспорта пусто: page_XX, icon_*).
+# Иконки полей: name, age, gender, number, issued, status, close,
+#   rank (звание), position (должность), expiry (срок), organ (орган), category (категория).
+# Значения: {full_name}, {age}, {gender}, {number}, {issued}, {expires}, {player}, {doc}, {passport}.
+# layout: classic (фото слева, 9×5), mirror (зеркально, 9×5) или vertical (вертикальный бланк 5×6: диплом, аттестат, трудовая, справка).
+# enabled: false — документ отключён и не выдаётся командой.
+# valid-days — срок действия документа в днях от даты выдачи (0 или не задано — бессрочно).
+# Выдача: /passport give <id|алиас> [игрок] (другому игроку — право aurapassport.admin).
+# Показать: /passport show <игрок> [id|алиас], проверить: /passport check <игрок> [id|алиас].
+documents:
+  passport:
+    title: 'Паспорт'
+    organization: 'civil'
+    organization-name: 'Российская Федерация'
+    name: '<gradient:#FBBF24:#F97316>Паспорт гражданина</gradient>'
+    item-model: 'aurapassport:passport'
+    model-prefix: ''
+    number-format: 'AP-%06d'
+    aliases: [паспорт, passport]
+    lore:
+      - '<#64748B>Номер: <#CBD5E1>{number}'
+      - '<#64748B>Владелец: <#38BDF8>{player}'
+      - '<#64748B>Нажмите, чтобы открыть.'
+    gui:
+      title: '<#FBBF24>Паспорт <#64748B>· <#CBD5E1>{player}'
+  military:
+    title: 'Военный билет'
+    organization: 'army'
+    organization-name: 'Министерство обороны РФ'
+    ranks:
+      private: 'Рядовой'
+      corporal: 'Ефрейтор'
+      sergeant: 'Сержант'
+      lieutenant: 'Лейтенант'
+      captain: 'Капитан'
+    positions:
+      shooter: 'Стрелок'
+      driver: 'Водитель'
+      sniper: 'Снайпер'
+      squad: 'Командир отделения'
+    default-rank: 'private'
+    default-position: 'shooter'
+    name: '<gradient:#D6D09A:#A8B47E>Военный билет</gradient>'
+    item-model: 'aurapassport:mil_cover'
+    model-prefix: 'mil_'
+    number-format: 'ВБ-%05d'
+    aliases: [военный, вб, military, voenny]
+    lore:
+      - '<#64748B>Личный номер: <#CBD5E1>{number}'
+      - '<#64748B>Владелец: <#38BDF8>{player}'
+      - '<#64748B>Нажмите, чтобы открыть.'
+    gui:
+      title: '<#D6D09A>Военный билет <#64748B>· <#CBD5E1>{player}'
+    fields:
+      - icon: rank
+        title: '<#D6D09A>Воинское звание'
+        value: '{rank}'
+        lore:
+          - '<#CBD5E1>{value}'
+          - '<#64748B>Запас Вооружённых сил РФ'
+      - icon: position
+        title: '<#D6D09A>Должность'
+        value: '{position}'
+        lore:
+          - '<#CBD5E1>{value}'
+          - '<#64748B>ВУС 100'
+      - icon: name
+        title: '<#D6D09A>ФИО'
+        value: '{full_name}'
+      - icon: number
+        title: '<#D6D09A>Личный номер'
+        value: '{number}'
+      - icon: issued
+        title: '<#D6D09A>Дата выдачи'
+        value: '{issued}'
+      - icon: status
+        title: '<#D6D09A>Статус'
+        value: 'Годен к военной службе'
+        lore:
+          - '<#A8B47E>{value}'
+          - '<#64748B>Категория «А»'
+  police:
+    title: 'Удостоверение МВД'
+    organization: 'police'
+    organization-name: 'МВД России'
+    ranks:
+      sergeant: 'Сержант полиции'
+      lieutenant: 'Лейтенант полиции'
+      captain: 'Капитан полиции'
+      major: 'Майор полиции'
+      colonel: 'Полковник полиции'
+    positions:
+      policeman: 'Полицейский'
+      district: 'Участковый уполномоченный'
+      operative: 'Оперуполномоченный'
+      detective: 'Следователь'
+      chief: 'Начальник отдела'
+    default-rank: 'sergeant'
+    default-position: 'policeman'
+    name: '<gradient:#E8CF96:#C9A45C>Удостоверение сотрудника МВД</gradient>'
+    item-model: 'aurapassport:pol_cover'
+    model-prefix: 'pol_'
+    number-format: 'МВД-%05d'
+    valid-days: 1825
+    aliases: [мвд, полиция, полицейский, police]
+    lore:
+      - '<#64748B>Номер: <#CBD5E1>{number}'
+      - '<#64748B>Владелец: <#38BDF8>{player}'
+      - '<#64748B>Действительно до: <#CBD5E1>{expires}'
+    gui:
+      title: '<#E8CF96>Удостоверение МВД <#64748B>· <#CBD5E1>{player}'
+    fields:
+      - icon: position
+        title: '<#E8CF96>Должность'
+        value: '{position}'
+        lore:
+          - '<#CBD5E1>{value}'
+          - '<#64748B>Уголовный розыск'
+      - icon: rank
+        title: '<#E8CF96>Специальное звание'
+        value: '{rank}'
+      - icon: name
+        title: '<#E8CF96>ФИО'
+        value: '{full_name}'
+      - icon: number
+        title: '<#E8CF96>Номер удостоверения'
+        value: '{number}'
+      - icon: issued
+        title: '<#E8CF96>Дата выдачи'
+        value: '{issued}'
+      - icon: expiry
+        title: '<#E8CF96>Действительно до'
+        value: '{expires}'
+        lore:
+          - '<#CBD5E1>{value}'
+          - '<#64748B>Продлевается по месту службы'
+  fsb:
+    title: 'Удостоверение ФСБ'
+    organization: 'fsb'
+    organization-name: 'ФСБ России'
+    ranks:
+      lieutenant: 'Лейтенант ФСБ'
+      captain: 'Капитан ФСБ'
+      major: 'Майор ФСБ'
+      colonel: 'Полковник ФСБ'
+    positions:
+      operative: 'Оперуполномоченный'
+      analyst: 'Аналитик'
+      chief: 'Начальник управления'
+    default-rank: 'lieutenant'
+    default-position: 'operative'
+    name: '<gradient:#E8CF96:#C9A45C>Удостоверение ФСБ</gradient>'
+    item-model: 'aurapassport:fsb_cover'
+    model-prefix: 'fsb_'
+    number-format: 'ФСБ-%04d'
+    valid-days: 1825
+    aliases: [фсб, fsb]
+    lore:
+      - '<#64748B>Номер: <#CBD5E1>{number}'
+      - '<#64748B>Владелец: <#38BDF8>{player}'
+      - '<#64748B>Действительно до: <#CBD5E1>{expires}'
+    gui:
+      title: '<#E8CF96>Удостоверение ФСБ <#64748B>· <#CBD5E1>{player}'
+    fields:
+      - icon: name
+        title: '<#E8CF96>ФИО'
+        value: '{full_name}'
+      - icon: rank
+        title: '<#E8CF96>Специальное звание'
+        value: '{rank}'
+      - icon: position
+        title: '<#E8CF96>Должность'
+        value: '{position}'
+        lore:
+          - '<#CBD5E1>{value}'
+          - '<#64748B>Управление «К»'
+      - icon: number
+        title: '<#E8CF96>Номер удостоверения'
+        value: '{number}'
+      - icon: issued
+        title: '<#E8CF96>Дата выдачи'
+        value: '{issued}'
+      - icon: expiry
+        title: '<#E8CF96>Действительно до'
+        value: '{expires}'
+  fso:
+    title: 'Удостоверение ФСО'
+    organization: 'fso'
+    organization-name: 'ФСО России'
+    ranks:
+      praporshchik: 'Прапорщик ФСО'
+      lieutenant: 'Лейтенант ФСО'
+      captain: 'Капитан ФСО'
+      major: 'Майор ФСО'
+    positions:
+      guard: 'Сотрудник охраны'
+      driver: 'Водитель-охранник'
+      chief: 'Начальник смены'
+    default-rank: 'praporshchik'
+    default-position: 'guard'
+    name: '<gradient:#E3E9F2:#B9C2CE>Удостоверение ФСО</gradient>'
+    item-model: 'aurapassport:fso_cover'
+    model-prefix: 'fso_'
+    layout: 'mirror'
+    number-format: 'ФСО-%04d'
+    valid-days: 1095
+    aliases: [фсо, fso]
+    lore:
+      - '<#64748B>Номер: <#CBD5E1>{number}'
+      - '<#64748B>Владелец: <#38BDF8>{player}'
+      - '<#64748B>Действительно до: <#CBD5E1>{expires}'
+    gui:
+      title: '<#E3E9F2>Удостоверение ФСО <#64748B>· <#CBD5E1>{player}'
+    fields:
+      - icon: position
+        title: '<#E3E9F2>Должность'
+        value: '{position}'
+        lore:
+          - '<#CBD5E1>{value}'
+          - '<#64748B>Служба охраны объектов'
+      - icon: rank
+        title: '<#E3E9F2>Специальное звание'
+        value: '{rank}'
+      - icon: name
+        title: '<#E3E9F2>ФИО'
+        value: '{full_name}'
+      - icon: number
+        title: '<#E3E9F2>Номер удостоверения'
+        value: '{number}'
+      - icon: issued
+        title: '<#E3E9F2>Дата выдачи'
+        value: '{issued}'
+      - icon: expiry
+        title: '<#E3E9F2>Действительно до'
+        value: '{expires}'
+  prosecutor:
+    title: 'Удостоверение прокуратуры'
+    organization: 'prosecutor'
+    organization-name: 'Генеральная прокуратура'
+    ranks:
+      junior: 'Юрист 3 класса'
+      lawyer2: 'Юрист 2 класса'
+      senior: 'Юрист 1 класса'
+      adviser: 'Старший советник юстиции'
+    positions:
+      assistant: 'Помощник прокурора'
+      prosecutor: 'Прокурор отдела'
+      chief: 'Прокурор города'
+    default-rank: 'junior'
+    default-position: 'assistant'
+    name: '<gradient:#E8CF96:#C9A45C>Удостоверение прокуратуры</gradient>'
+    item-model: 'aurapassport:prc_cover'
+    model-prefix: 'prc_'
+    layout: 'mirror'
+    number-format: 'ПРК-%05d'
+    valid-days: 1825
+    aliases: [прокуратура, прокурор, prosecutor]
+    lore:
+      - '<#64748B>Номер: <#CBD5E1>{number}'
+      - '<#64748B>Владелец: <#38BDF8>{player}'
+      - '<#64748B>Действительно до: <#CBD5E1>{expires}'
+    gui:
+      title: '<#E8CF96>Удостоверение прокуратуры <#64748B>· <#CBD5E1>{player}'
+    fields:
+      - icon: position
+        title: '<#E8CF96>Должность'
+        value: '{position}'
+        lore:
+          - '<#CBD5E1>{value}'
+          - '<#64748B>Прокуратура города'
+      - icon: rank
+        title: '<#E8CF96>Классный чин'
+        value: '{rank}'
+      - icon: name
+        title: '<#E8CF96>ФИО'
+        value: '{full_name}'
+      - icon: number
+        title: '<#E8CF96>Номер удостоверения'
+        value: '{number}'
+      - icon: issued
+        title: '<#E8CF96>Дата выдачи'
+        value: '{issued}'
+      - icon: expiry
+        title: '<#E8CF96>Действительно до'
+        value: '{expires}'
+  court:
+    title: 'Удостоверение судьи'
+    organization: 'court'
+    organization-name: 'Судебная система'
+    ranks:
+      judge: 'Судья'
+      deputy: 'Заместитель председателя суда'
+      chairman: 'Председатель суда'
+    positions:
+      district: 'Судья районного суда'
+      region: 'Судья областного суда'
+    default-rank: 'judge'
+    default-position: 'district'
+    name: '<gradient:#E8CF96:#C9A45C>Удостоверение судьи</gradient>'
+    item-model: 'aurapassport:crt_cover'
+    model-prefix: 'crt_'
+    layout: 'mirror'
+    number-format: 'СУД-%04d'
+    aliases: [суд, судья, court]
+    lore:
+      - '<#64748B>Номер: <#CBD5E1>{number}'
+      - '<#64748B>Владелец: <#38BDF8>{player}'
+      - '<#64748B>Полномочия бессрочные'
+    gui:
+      title: '<#E8CF96>Удостоверение судьи <#64748B>· <#CBD5E1>{player}'
+    fields:
+      - icon: position
+        title: '<#E8CF96>Должность'
+        value: '{position}'
+        lore:
+          - '<#CBD5E1>{value}'
+          - '<#64748B>Районный суд'
+      - icon: name
+        title: '<#E8CF96>ФИО'
+        value: '{full_name}'
+      - icon: number
+        title: '<#E8CF96>Номер удостоверения'
+        value: '{number}'
+      - icon: issued
+        title: '<#E8CF96>Дата выдачи'
+        value: '{issued}'
+      - icon: status
+        title: '<#E8CF96>Полномочия'
+        value: 'Пожизненные'
+        lore:
+          - '<#4ADE80>{value}'
+          - '<#64748B>Не подлежат переизбранию'
+  lawyer:
+    title: 'Удостоверение адвоката'
+    organization: 'lawyer'
+    organization-name: 'Адвокатская палата'
+    ranks:
+      junior: 'Младший адвокат'
+      lawyer: 'Адвокат'
+      senior: 'Старший адвокат'
+    positions:
+      advocate: 'Адвокат'
+      partner: 'Партнёр коллегии'
+      head: 'Управляющий партнёр'
+    default-rank: 'lawyer'
+    default-position: 'advocate'
+    name: '<gradient:#E8CF96:#C9A45C>Удостоверение адвоката</gradient>'
+    item-model: 'aurapassport:law_cover'
+    model-prefix: 'law_'
+    layout: 'mirror'
+    number-format: 'АДВ-%05d'
+    aliases: [адвокат, адвоката, lawyer]
+    lore:
+      - '<#64748B>Реестровый номер: <#CBD5E1>{number}'
+      - '<#64748B>Владелец: <#38BDF8>{player}'
+      - '<#64748B>Нажмите, чтобы открыть.'
+    gui:
+      title: '<#E8CF96>Удостоверение адвоката <#64748B>· <#CBD5E1>{player}'
+    fields:
+      - icon: position
+        title: '<#E8CF96>Должность'
+        value: '{position}'
+        lore:
+          - '<#CBD5E1>{value}'
+          - '<#64748B>Стаж 5 лет'
+      - icon: name
+        title: '<#E8CF96>ФИО'
+        value: '{full_name}'
+      - icon: number
+        title: '<#E8CF96>Реестровый номер'
+        value: '{number}'
+      - icon: organ
+        title: '<#E8CF96>Адвокатская палата'
+        value: 'Московская область'
+      - icon: issued
+        title: '<#E8CF96>Дата выдачи'
+        value: '{issued}'
+      - icon: status
+        title: '<#E8CF96>Статус'
+        value: 'Действителен'
+        lore:
+          - '<#4ADE80>{value}'
+          - '<#64748B>Реестр адвокатов РФ'
+  driver:
+    title: 'Водительское удостоверение'
+    organization: 'police'
+    organization-name: 'МВД России'
+    name: '<gradient:#9AD2F2:#6FB3E0>Водительское удостоверение</gradient>'
+    item-model: 'aurapassport:drv_cover'
+    model-prefix: 'drv_'
+    layout: 'mirror'
+    number-format: 'ВУ-%06d'
+    valid-days: 3650
+    aliases: [права, водительское, driver]
+    lore:
+      - '<#64748B>Номер: <#CBD5E1>{number}'
+      - '<#64748B>Владелец: <#38BDF8>{player}'
+      - '<#64748B>Действительно до: <#CBD5E1>{expires}'
+    gui:
+      title: '<#9AD2F2>Водительское удостоверение <#64748B>· <#CBD5E1>{player}'
+    fields:
+      - icon: name
+        title: '<#9AD2F2>ФИО'
+        value: '{full_name}'
+      - icon: category
+        title: '<#9AD2F2>Категории'
+        value: 'A, B, C'
+        lore:
+          - '<#CBD5E1>{value}'
+          - '<#64748B>С правом управления'
+      - icon: number
+        title: '<#9AD2F2>Номер удостоверения'
+        value: '{number}'
+      - icon: issued
+        title: '<#9AD2F2>Дата выдачи'
+        value: '{issued}'
+      - icon: expiry
+        title: '<#9AD2F2>Действительно до'
+        value: '{expires}'
+      - icon: status
+        title: '<#9AD2F2>Статус'
+        value: 'Действительно'
+        lore:
+          - '<#9AD2F2>{value}'
+          - '<#64748B>ГИБДД МВД России'
+  foreign:
+    title: 'Заграничный паспорт'
+    organization: 'police'
+    organization-name: 'МВД России'
+    name: '<gradient:#9DB6F0:#5C7FD0>Заграничный паспорт</gradient>'
+    item-model: 'aurapassport:fgn_cover'
+    model-prefix: 'fgn_'
+    number-format: 'ЗП-%07d'
+    valid-days: 3650
+    aliases: [загран, загранпаспорт, foreign]
+    lore:
+      - '<#64748B>Номер: <#CBD5E1>{number}'
+      - '<#64748B>Владелец: <#38BDF8>{player}'
+      - '<#64748B>Действителен до: <#CBD5E1>{expires}'
+    gui:
+      title: '<#9DB6F0>Заграничный паспорт <#64748B>· <#CBD5E1>{player}'
+    fields:
+      - icon: name
+        title: '<#9DB6F0>ФИО'
+        value: '{full_name}'
+      - icon: gender
+        title: '<#9DB6F0>Пол'
+        value: '{gender}'
+      - icon: number
+        title: '<#9DB6F0>Номер паспорта'
+        value: '{number}'
+      - icon: issued
+        title: '<#9DB6F0>Дата выдачи'
+        value: '{issued}'
+      - icon: expiry
+        title: '<#9DB6F0>Действителен до'
+        value: '{expires}'
+      - icon: organ
+        title: '<#9DB6F0>Орган выдачи'
+        value: 'МВД России'
+  rosgvardia:
+    title: 'Удостоверение Росгвардии'
+    organization: 'rosgvardia'
+    organization-name: 'Росгвардия'
+    ranks:
+      sergeant: 'Сержант'
+      praporshchik: 'Прапорщик'
+      lieutenant: 'Лейтенант'
+      captain: 'Капитан'
+    positions:
+      guard: 'Сотрудник Росгвардии'
+      inspector: 'Инспектор'
+      chief: 'Командир отделения'
+    default-rank: 'sergeant'
+    default-position: 'guard'
+    name: '<gradient:#E8CF96:#C9A45C>Удостоверение Росгвардии</gradient>'
+    item-model: 'aurapassport:rgv_cover'
+    model-prefix: 'rgv_'
+    layout: 'mirror'
+    number-format: 'РГВ-%05d'
+    valid-days: 1825
+    aliases: [росгвардия, гвардия, rosgvardia]
+    lore:
+      - '<#64748B>Номер: <#CBD5E1>{number}'
+      - '<#64748B>Владелец: <#38BDF8>{player}'
+      - '<#64748B>Действительно до: <#CBD5E1>{expires}'
+    gui:
+      title: '<#E8CF96>Удостоверение Росгвардии <#64748B>· <#CBD5E1>{player}'
+    fields:
+      - icon: position
+        title: '<#E8CF96>Должность'
+        value: '{position}'
+        lore:
+          - '<#CBD5E1>{value}'
+          - '<#64748B>Вневедомственная охрана'
+      - icon: rank
+        title: '<#E8CF96>Специальное звание'
+        value: '{rank}'
+      - icon: name
+        title: '<#E8CF96>ФИО'
+        value: '{full_name}'
+      - icon: number
+        title: '<#E8CF96>Номер удостоверения'
+        value: '{number}'
+      - icon: issued
+        title: '<#E8CF96>Дата выдачи'
+        value: '{issued}'
+      - icon: expiry
+        title: '<#E8CF96>Действительно до'
+        value: '{expires}'
+  mchs:
+    title: 'Удостоверение МЧС'
+    organization: 'mchs'
+    organization-name: 'МЧС России'
+    ranks:
+      lieutenant: 'Лейтенант внутренней службы'
+      captain: 'Капитан внутренней службы'
+      major: 'Майор внутренней службы'
+    positions:
+      rescuer: 'Спасатель'
+      driver: 'Водитель'
+      chief: 'Начальник караула'
+    default-rank: 'lieutenant'
+    default-position: 'rescuer'
+    name: '<gradient:#F2A568:#E8833A>Удостоверение МЧС</gradient>'
+    item-model: 'aurapassport:mch_cover'
+    model-prefix: 'mch_'
+    layout: 'mirror'
+    number-format: 'МЧС-%05d'
+    valid-days: 1095
+    aliases: [мчс, спасатель, mchs]
+    lore:
+      - '<#64748B>Номер: <#CBD5E1>{number}'
+      - '<#64748B>Владелец: <#38BDF8>{player}'
+      - '<#64748B>Действительно до: <#CBD5E1>{expires}'
+    gui:
+      title: '<#F2A568>Удостоверение МЧС <#64748B>· <#CBD5E1>{player}'
+    fields:
+      - icon: rank
+        title: '<#F2A568>Специальное звание'
+        value: '{rank}'
+      - icon: position
+        title: '<#F2A568>Должность'
+        value: '{position}'
+        lore:
+          - '<#CBD5E1>{value}'
+          - '<#64748B>Аварийно-спасательная служба'
+      - icon: name
+        title: '<#F2A568>ФИО'
+        value: '{full_name}'
+      - icon: number
+        title: '<#F2A568>Номер удостоверения'
+        value: '{number}'
+      - icon: issued
+        title: '<#F2A568>Дата выдачи'
+        value: '{issued}'
+      - icon: expiry
+        title: '<#F2A568>Действительно до'
+        value: '{expires}'
+  customs:
+    title: 'Удостоверение таможни'
+    organization: 'customs'
+    organization-name: 'ФТС России'
+    ranks:
+      lieutenant: 'Лейтенант таможенной службы'
+      captain: 'Капитан таможенной службы'
+      major: 'Майор таможенной службы'
+    positions:
+      inspector: 'Инспектор таможни'
+      specialist: 'Специалист по таможенным операциям'
+      chief: 'Начальник поста'
+    default-rank: 'lieutenant'
+    default-position: 'inspector'
+    name: '<gradient:#E8D896:#C9B45C>Удостоверение таможни</gradient>'
+    item-model: 'aurapassport:cus_cover'
+    model-prefix: 'cus_'
+    layout: 'mirror'
+    number-format: 'ТМН-%05d'
+    valid-days: 1825
+    aliases: [таможня, фтс, customs]
+    lore:
+      - '<#64748B>Номер: <#CBD5E1>{number}'
+      - '<#64748B>Владелец: <#38BDF8>{player}'
+      - '<#64748B>Действительно до: <#CBD5E1>{expires}'
+    gui:
+      title: '<#E8D896>Удостоверение таможни <#64748B>· <#CBD5E1>{player}'
+    fields:
+      - icon: name
+        title: '<#E8D896>ФИО'
+        value: '{full_name}'
+      - icon: position
+        title: '<#E8D896>Должность'
+        value: '{position}'
+        lore:
+          - '<#CBD5E1>{value}'
+          - '<#64748B>Таможенный пост'
+      - icon: rank
+        title: '<#E8D896>Специальное звание'
+        value: '{rank}'
+      - icon: number
+        title: '<#E8D896>Номер удостоверения'
+        value: '{number}'
+      - icon: issued
+        title: '<#E8D896>Дата выдачи'
+        value: '{issued}'
+      - icon: expiry
+        title: '<#E8D896>Действительно до'
+        value: '{expires}'
+  investigator:
+    title: 'Удостоверение Следственного комитета'
+    organization: 'investigator'
+    organization-name: 'Следственный комитет'
+    ranks:
+      lieutenant: 'Лейтенант юстиции'
+      captain: 'Капитан юстиции'
+      major: 'Майор юстиции'
+    positions:
+      investigator: 'Следователь'
+      senior: 'Старший следователь'
+      chief: 'Руководитель отдела'
+    default-rank: 'lieutenant'
+    default-position: 'investigator'
+    name: '<gradient:#E8CF96:#C9A45C>Удостоверение Следственного комитета</gradient>'
+    item-model: 'aurapassport:sk_cover'
+    model-prefix: 'sk_'
+    layout: 'classic'
+    number-format: 'СК-%05d'
+    valid-days: 1825
+    aliases: [ск, следователь, investigator]
+    lore:
+      - '<#64748B>Номер: <#CBD5E1>{number}'
+      - '<#64748B>Владелец: <#38BDF8>{player}'
+      - '<#64748B>Действительно до: <#CBD5E1>{expires}'
+    gui:
+      title: '<#E8CF96>Удостоверение Следственного комитета <#64748B>· <#CBD5E1>{player}'
+    fields:
+      - icon: position
+        title: '<#E8CF96>Должность'
+        value: '{position}'
+        lore:
+          - '<#CBD5E1>{value}'
+          - '<#64748B>Следственный отдел'
+      - icon: name
+        title: '<#E8CF96>ФИО'
+        value: '{full_name}'
+      - icon: rank
+        title: '<#E8CF96>Специальное звание'
+        value: '{rank}'
+      - icon: number
+        title: '<#E8CF96>Номер удостоверения'
+        value: '{number}'
+      - icon: issued
+        title: '<#E8CF96>Дата выдачи'
+        value: '{issued}'
+      - icon: expiry
+        title: '<#E8CF96>Действительно до'
+        value: '{expires}'
+  fsin:
+    title: 'Удостоверение ФСИН'
+    organization: 'fsin'
+    organization-name: 'ФСИН России'
+    ranks:
+      praporshchik: 'Прапорщик внутренней службы'
+      lieutenant: 'Лейтенант внутренней службы'
+      captain: 'Капитан внутренней службы'
+    positions:
+      junior: 'Младший инспектор'
+      inspector: 'Инспектор отдела охраны'
+      chief: 'Начальник отряда'
+    default-rank: 'praporshchik'
+    default-position: 'junior'
+    name: '<gradient:#E3E9F2:#B9C2CE>Удостоверение ФСИН</gradient>'
+    item-model: 'aurapassport:fsn_cover'
+    model-prefix: 'fsn_'
+    layout: 'mirror'
+    number-format: 'ФСИН-%05d'
+    valid-days: 1825
+    aliases: [фсин, fsin]
+    lore:
+      - '<#64748B>Номер: <#CBD5E1>{number}'
+      - '<#64748B>Владелец: <#38BDF8>{player}'
+      - '<#64748B>Действительно до: <#CBD5E1>{expires}'
+    gui:
+      title: '<#E3E9F2>Удостоверение ФСИН <#64748B>· <#CBD5E1>{player}'
+    fields:
+      - icon: rank
+        title: '<#E3E9F2>Специальное звание'
+        value: '{rank}'
+      - icon: position
+        title: '<#E3E9F2>Должность'
+        value: '{position}'
+        lore:
+          - '<#CBD5E1>{value}'
+          - '<#64748B>Отдел охраны'
+      - icon: name
+        title: '<#E3E9F2>ФИО'
+        value: '{full_name}'
+      - icon: number
+        title: '<#E3E9F2>Номер удостоверения'
+        value: '{number}'
+      - icon: issued
+        title: '<#E3E9F2>Дата выдачи'
+        value: '{issued}'
+      - icon: expiry
+        title: '<#E3E9F2>Действительно до'
+        value: '{expires}'
+
+  diploma:
+    title: 'Диплом'
+    organization: 'civil'
+    organization-name: 'Российская Федерация'
+    name: '<gradient:#F0DCA0:#D9B96A>Диплом о профессиональном образовании</gradient>'
+    item-model: 'aurapassport:dip_cover'
+    model-prefix: 'dip_'
+    layout: 'vertical'
+    number-format: 'ДИП-%05d'
+    aliases: [диплом, diploma]
+    lore:
+      - '<#64748B>Номер: <#CBD5E1>{number}'
+      - '<#64748B>Владелец: <#38BDF8>{player}'
+      - '<#64748B>Нажмите, чтобы открыть.'
+    gui:
+      title: '<#F0DCA0>Диплом <#64748B>· <#CBD5E1>{player}'
+    fields:
+      - icon: name
+        title: '<#F0DCA0>ФИО'
+        value: '{full_name}'
+      - icon: position
+        title: '<#F0DCA0>Квалификация'
+        value: 'Специалист по защите информации'
+        lore:
+          - '<#CBD5E1>{value}'
+          - '<#64748B>Высшее образование'
+      - icon: number
+        title: '<#F0DCA0>Номер диплома'
+        value: '{number}'
+      - icon: issued
+        title: '<#F0DCA0>Дата выдачи'
+        value: '{issued}'
+      - icon: status
+        title: '<#F0DCA0>Статус'
+        value: 'Действителен'
+        lore:
+          - '<#4ADE80>{value}'
+      - icon: organ
+        title: '<#F0DCA0>Учебное заведение'
+        value: 'МГТУ им. Баумана'
+  certificate:
+    title: 'Аттестат'
+    organization: 'civil'
+    organization-name: 'Российская Федерация'
+    name: '<gradient:#E8CF96:#C9A45C>Аттестат о среднем общем образовании</gradient>'
+    item-model: 'aurapassport:atn_cover'
+    model-prefix: 'atn_'
+    layout: 'vertical'
+    number-format: 'АТТ-%04d'
+    aliases: [аттестат, certificate]
+    lore:
+      - '<#64748B>Номер: <#CBD5E1>{number}'
+      - '<#64748B>Владелец: <#38BDF8>{player}'
+      - '<#64748B>Нажмите, чтобы открыть.'
+    gui:
+      title: '<#E8CF96>Аттестат <#64748B>· <#CBD5E1>{player}'
+    fields:
+      - icon: name
+        title: '<#E8CF96>ФИО'
+        value: '{full_name}'
+      - icon: organ
+        title: '<#E8CF96>Учебное заведение'
+        value: 'Гимназия № 1'
+      - icon: number
+        title: '<#E8CF96>Номер аттестата'
+        value: '{number}'
+      - icon: issued
+        title: '<#E8CF96>Дата выдачи'
+        value: '{issued}'
+      - icon: status
+        title: '<#E8CF96>Статус'
+        value: 'Действителен'
+        lore:
+          - '<#4ADE80>{value}'
+  workbook:
+    title: 'Трудовая книжка'
+    organization: 'civil'
+    organization-name: 'Российская Федерация'
+    name: '<gradient:#E8CF96:#C9A45C>Трудовая книжка</gradient>'
+    item-model: 'aurapassport:trk_cover'
+    model-prefix: 'trk_'
+    layout: 'vertical'
+    number-format: 'ТК-%06d'
+    aliases: [трудовая, трудовик, workbook]
+    lore:
+      - '<#64748B>Номер: <#CBD5E1>{number}'
+      - '<#64748B>Владелец: <#38BDF8>{player}'
+      - '<#64748B>Нажмите, чтобы открыть.'
+    gui:
+      title: '<#E8CF96>Трудовая книжка <#64748B>· <#CBD5E1>{player}'
+    fields:
+      - icon: name
+        title: '<#E8CF96>ФИО'
+        value: '{full_name}'
+      - icon: position
+        title: '<#E8CF96>Должность'
+        value: 'Инженер-программист'
+        lore:
+          - '<#CBD5E1>{value}'
+      - icon: organ
+        title: '<#E8CF96>Организация'
+        value: 'АО «АураТех»'
+      - icon: number
+        title: '<#E8CF96>Номер книжки'
+        value: '{number}'
+      - icon: issued
+        title: '<#E8CF96>Дата заполнения'
+        value: '{issued}'
+      - icon: status
+        title: '<#E8CF96>Статус'
+        value: 'Действительна'
+        lore:
+          - '<#4ADE80>{value}'
+  medical:
+    title: 'Медицинская справка'
+    organization: 'civil'
+    organization-name: 'Российская Федерация'
+    name: '<gradient:#B6DCC4:#7FB89A>Медицинская справка</gradient>'
+    item-model: 'aurapassport:med_cover'
+    model-prefix: 'med_'
+    layout: 'vertical'
+    number-format: 'СПР-%05d'
+    valid-days: 365
+    aliases: [справка, медсправка, medical]
+    lore:
+      - '<#64748B>Номер: <#CBD5E1>{number}'
+      - '<#64748B>Владелец: <#38BDF8>{player}'
+      - '<#64748B>Действительна до: <#CBD5E1>{expires}'
+    gui:
+      title: '<#B6DCC4>Медицинская справка <#64748B>· <#CBD5E1>{player}'
+    fields:
+      - icon: name
+        title: '<#B6DCC4>ФИО'
+        value: '{full_name}'
+      - icon: status
+        title: '<#B6DCC4>Заключение'
+        value: 'Годен к работе'
+        lore:
+          - '<#4ADE80>{value}'
+      - icon: number
+        title: '<#B6DCC4>Номер справки'
+        value: '{number}'
+      - icon: issued
+        title: '<#B6DCC4>Дата выдачи'
+        value: '{issued}'
+      - icon: expiry
+        title: '<#B6DCC4>Действительна до'
+        value: '{expires}'
+      - icon: organ
+        title: '<#B6DCC4>Медицинское учреждение'
+        value: 'Городская поликлиника № 1'
+  birth:
+    title: 'Свидетельство о рождении'
+    organization: 'civil'
+    organization-name: 'Российская Федерация'
+    name: '<gradient:#E8CF96:#C9A45C>Свидетельство о рождении</gradient>'
+    item-model: 'aurapassport:brt_cover'
+    model-prefix: 'brt_'
+    layout: 'classic'
+    number-format: 'СР-%06d'
+    aliases: [рождение, свидетельство, birth]
+    lore:
+      - '<#64748B>Номер: <#CBD5E1>{number}'
+      - '<#64748B>Владелец: <#38BDF8>{player}'
+      - '<#64748B>Нажмите, чтобы открыть.'
+    gui:
+      title: '<#E8CF96>Свидетельство о рождении <#64748B>· <#CBD5E1>{player}'
+    fields:
+      - icon: name
+        title: '<#E8CF96>ФИО'
+        value: '{full_name}'
+      - icon: gender
+        title: '<#E8CF96>Пол'
+        value: '{gender}'
+      - icon: age
+        title: '<#E8CF96>Возраст'
+        value: '{age}'
+      - icon: number
+        title: '<#E8CF96>Номер записи'
+        value: '{number}'
+      - icon: issued
+        title: '<#E8CF96>Дата выдачи'
+        value: '{issued}'
+      - icon: organ
+        title: '<#E8CF96>Орган ЗАГС'
+        value: 'Отдел ЗАГС г. Москвы'
+
+police:
+  # Сколько секунд действует запрос на предъявление документов.
+  demand-timeout-seconds: 60
+
+show:
+  # Пауза между показами паспорта, в секундах.
+  cooldown-seconds: 2
+
+gui:
+  # Заголовок окна сундук-меню (45 слотов, 9x5).
+  title: '<#FBBF24>Паспорт <#64748B>· <#CBD5E1>{player}'
+  # Фото владельца — голова игрока в рамке страницы.
+  photo-name: '<#FBBF24>Фотография'
+  photo-lore:
+    - '<#64748B>Владелец: <#38BDF8>{player}'
+  # Поля паспорта: название предмета и подсказка со значением.
+  full-name-title: '<#FBBF24>ФИО'
+  full-name-lore:
+    - '<#CBD5E1>{value}'
+  age-title: '<#FBBF24>Возраст'
+  age-lore:
+    - '<#CBD5E1>{value}'
+  gender-title: '<#FBBF24>Пол'
+  gender-lore:
+    - '<#CBD5E1>{value}'
+  number-title: '<#FBBF24>Номер паспорта'
+  number-lore:
+    - '<#CBD5E1>{value}'
+  issued-title: '<#FBBF24>Дата выдачи'
+  issued-lore:
+    - '<#CBD5E1>{value}'
+  status-title: '<#FBBF24>Статус'
+  status-lore:
+    - '<#4ADE80>Действителен'
+  close-name: '<#F87171>Закрыть'
+  close-lore:
+    - '<#64748B>Нажмите, чтобы закрыть документ.'
+  # Текст срока действия для документов без ограничения срока (valid-days: 0).
+  valid-none: 'бессрочно'
+  # Модели из ресурспака AuraPassport-ResourcePack.zip.
+  # {index} — номер плитки фона (00..44), 9x5 плиток складываются в страницу паспорта.
+  models:
+    background: 'aurapassport:page_{index}'
+    name: 'aurapassport:icon_name'
+    age: 'aurapassport:icon_age'
+    gender-male: 'aurapassport:icon_gender_m'
+    gender-female: 'aurapassport:icon_gender_f'
+    number: 'aurapassport:icon_number'
+    issued: 'aurapassport:icon_issued'
+    status: 'aurapassport:icon_status'
+    close: 'aurapassport:icon_close'
+
+messages:
+  prefix: '<#38BDF8>AuraPassport <#64748B>» '
+  no-permission: '<#F87171>› <#CBD5E1>Недостаточно прав.'
+  player-only: '<#F87171>› <#CBD5E1>Команда доступна только игрокам.'
+  player-not-found: '<#F87171>› <#CBD5E1>Игрок <#38BDF8>{target} <#CBD5E1>не найден в сети.'
+  self-action: '<#FBBF24>› <#CBD5E1>Нельзя выполнить это действие для самого себя.'
+  no-passport-self: '<#FBBF24>› <#CBD5E1>У вас ещё нет паспорта. Введите <#38BDF8>/passport<#CBD5E1>, чтобы заполнить данные.'
+  no-passport-target: '<#F87171>› <#CBD5E1>У игрока <#38BDF8>{target} <#CBD5E1>нет паспорта.'
+  reloaded: '<#4ADE80>› <#CBD5E1>Конфигурация перезагружена.'
+  unknown-subcommand: '<#F87171>› <#CBD5E1>Неизвестная подкоманда. Используйте <#38BDF8>/passport<#CBD5E1>.'
+  usage-show: '<#64748B>Использование: <#38BDF8>/passport show <игрок>'
+  usage-demand: '<#64748B>Использование: <#38BDF8>/passport demand <игрок>'
+  usage-check: '<#64748B>Использование: <#38BDF8>/passport check <игрок>'
+  wizard:
+    name-prompt:
+      - '<#64748B>────────── <#FBBF24>Оформление паспорта <#64748B>──────────'
+      - '<#CBD5E1>Шаг 1/3. Введите ФИО в чате: <#38BDF8>Фамилия Имя Отчество'
+      - '<#64748B>Для отмены напишите «отмена».'
+    name-invalid: '<#F87171>› <#CBD5E1>Некорректное ФИО. Введите от 2 до 4 слов буквами, например: Иванов Иван Иванович.'
+    age-prompt:
+      - '<#64748B>────────── <#FBBF24>Оформление паспорта <#64748B>──────────'
+      - '<#CBD5E1>Шаг 2/3. Введите возраст числом (от {min} до {max}).'
+    age-invalid: '<#F87171>› <#CBD5E1>Некорректный возраст. Введите число от {min} до {max}.'
+    gender-prompt:
+      - '<#64748B>────────── <#FBBF24>Оформление паспорта <#64748B>──────────'
+      - '<#CBD5E1>Шаг 3/3. Введите пол: «Мужской» или «Женский».'
+      - '<#64748B>Или нажмите кнопку ниже.'
+    gender-invalid: '<#F87171>› <#CBD5E1>Укажите пол: «Мужской» или «Женский».'
+    summary-header: '<#64748B>────────── <#FBBF24>Проверка данных <#64748B>──────────'
+    summary-name: '<#CBD5E1>ФИО: <#38BDF8>{name}'
+    summary-age: '<#CBD5E1>Возраст: <#38BDF8>{age}'
+    summary-gender: '<#CBD5E1>Пол: <#38BDF8>{gender}'
+    summary-hint: '<#CBD5E1>Всё верно? Нажмите «Верно» или «Изменить».'
+    button-confirm: '<#4ADE80>✔ Верно'
+    button-confirm-hover: '<#CBD5E1>Подтвердить данные и получить паспорт.'
+    button-edit: '<#FBBF24>✎ Изменить'
+    button-edit-hover: '<#CBD5E1>Заполнить данные заново.'
+    button-male: '<#38BDF8>Мужской'
+    button-female: '<#FB7185>Женский'
+    button-gender-hover: '<#CBD5E1>Выбрать этот пол.'
+    no-pending: '<#FBBF24>› <#CBD5E1>Сейчас нет данных для подтверждения. Начните с <#38BDF8>/passport create<#CBD5E1>.'
+    cancelled: '<#FBBF24>› <#CBD5E1>Оформление паспорта отменено.'
+    summary-unknown: '<#FBBF24>› <#CBD5E1>Нажмите кнопку «Верно» или «Изменить».'
+    success: '<#4ADE80>› <#CBD5E1>Паспорт оформлен. Номер: <#38BDF8>{number}<#CBD5E1>.'
+    success-title: '<#4ADE80>✦ Паспорт готов ✦'
+    success-subtitle: '<#CBD5E1>Номер: <#38BDF8>{number}'
+    join-prompt: '<#FBBF24>› <#CBD5E1>У вас ещё нет паспорта. Нажмите кнопку ниже или введите <#38BDF8>/passport<#CBD5E1>.'
+    join-button: '<#4ADE80>Заполнить паспорт'
+    join-button-hover: '<#CBD5E1>Открыть оформление паспорта в чате.'
+  item:
+    given: '<#4ADE80>› <#CBD5E1>Документ <#38BDF8>{doc} <#CBD5E1>выдан в инвентарь.'
+    given-drop: '<#FBBF24>› <#CBD5E1>Инвентарь заполнен — документ <#38BDF8>{doc} <#CBD5E1>лежит у ваших ног.'
+    get-missing: '<#FBBF24>› <#CBD5E1>Сначала оформите паспорт командой <#38BDF8>/passport<#CBD5E1>.'
+    stale: '<#F87171>› <#CBD5E1>Документ устарел: паспорт не найден.'
+  doc:
+    unknown: '<#F87171>› <#CBD5E1>Документ <#38BDF8>{doc} <#CBD5E1>не найден. Список: <#38BDF8>/passport docs<#CBD5E1>.'
+    disabled: '<#F87171>› <#CBD5E1>Документ <#38BDF8>{doc} <#CBD5E1>сейчас отключён.'
+  docs:
+    header: '<#64748B>────────── <#FBBF24>Документы <#64748B>──────────'
+    line: '<#38BDF8>› <#CBD5E1>/passport give {id} <#64748B>— <#CBD5E1>{doc}'
+  show:
+    sent: '<#4ADE80>› <#CBD5E1>Вы показали документ <#38BDF8>{doc} <#CBD5E1>игроку <#38BDF8>{target}<#CBD5E1>.'
+    received: '<#FBBF24>› <#CBD5E1>Игрок <#38BDF8>{sender} <#CBD5E1>показывает вам документ: <#38BDF8>{doc}<#CBD5E1>.'
+    cooldown: '<#FBBF24>› <#CBD5E1>Подождите <#38BDF8>{seconds} <#CBD5E1>сек. перед следующим показом.'
+  gui:
+    closed: '<#FBBF24>› <#CBD5E1>Паспорт закрыт.'
+    none: '<#FBBF24>› <#CBD5E1>Открытого паспорта сейчас нет.'
+  police:
+    demand-sent: '<#4ADE80>› <#CBD5E1>Запрос документов отправлен игроку <#38BDF8>{target}<#CBD5E1>.'
+    demand-received: '<#FBBF24>› <#CBD5E1>Сотрудник <#38BDF8>{officer} <#CBD5E1>требует предъявить паспорт.'
+    demand-button-present: '<#4ADE80>Предъявить'
+    demand-button-present-hover: '<#CBD5E1>Показать паспорт сотруднику.'
+    demand-button-refuse: '<#F87171>Отказаться'
+    demand-button-refuse-hover: '<#CBD5E1>Отказаться предъявлять документы.'
+    demand-presented-officer: '<#4ADE80>› <#CBD5E1>Игрок <#38BDF8>{target} <#CBD5E1>предъявил паспорт.'
+    demand-presented-target: '<#4ADE80>› <#CBD5E1>Вы предъявили паспорт сотруднику <#38BDF8>{officer}<#CBD5E1>.'
+    demand-refused-officer: '<#F87171>› <#CBD5E1>Игрок <#38BDF8>{target} <#CBD5E1>отказался предъявлять паспорт.'
+    demand-refused-target: '<#FBBF24>› <#CBD5E1>Вы отказались предъявлять паспорт.'
+    demand-none: '<#F87171>› <#CBD5E1>У вас нет активного запроса документов.'
+    demand-expired: '<#F87171>› <#CBD5E1>Запрос документов устарел.'
+    demand-no-passport-officer: '<#F87171>› <#CBD5E1>У игрока <#38BDF8>{target} <#CBD5E1>нет паспорта для требования.'
+  scanner:
+    header: '<#64748B>────────── <#FBBF24>Сканеры <#64748B>──────────'
+    line: '<#38BDF8>› <#CBD5E1>/passport scanner {id} <#64748B>— <#CBD5E1>{scanner} <#64748B>({org})'
+    usage: '<#64748B>Использование: <#38BDF8>/passport scanner <id> [игрок]'
+    usage-scan: '<#64748B>Использование: <#38BDF8>/passport scan <игрок> <#64748B>(сканер в руке)'
+    unknown: '<#F87171>› <#CBD5E1>Сканер <#38BDF8>{scanner} <#CBD5E1>не найден. Список: <#38BDF8>/passport scanners<#CBD5E1>.'
+    given: '<#4ADE80>› <#CBD5E1>Сканер <#38BDF8>{scanner} <#CBD5E1>выдан в инвентарь.'
+    given-drop: '<#FBBF24>› <#CBD5E1>Инвентарь заполнен — сканер <#38BDF8>{scanner} <#CBD5E1>лежит у ваших ног.'
+    no-scanner: '<#FBBF24>› <#CBD5E1>Возьмите сканер в руку.'
+    cooldown: '<#FBBF24>› <#CBD5E1>Подождите <#38BDF8>{seconds} <#CBD5E1>сек. перед следующим сканированием.'
+    valid: '<#4ADE80>Проверка пройдена: документ действителен'
+    expired: '<#FBBF24>Документ просрочен'
+    missing: '<#F87171>Документы ведомства не найдены'
+    scanned-target: '<#FBBF24>› <#CBD5E1>Сотрудник <#38BDF8>{player} <#CBD5E1>отсканировал ваши документы.'
+scanner-gui:
+  title: '{scanner} <#64748B>· <#CBD5E1>{player}'
+
+scanners:
+  police:
+    title: '<#E8CF96>Сканер МВД'
+    name: '<#E8CF96>Сканер удостоверений МВД'
+    item-model: 'aurapassport:scan_police'
+    organization: 'police'
+    organization-name: 'МВД России'
+    permission: 'aurapassport.police'
+    cooldown-seconds: 3
+    aliases: [мвд, полиция, police]
+  army:
+    title: '<#D6D09A>Сканер Минобороны'
+    name: '<#D6D09A>Сканер документов Минобороны'
+    item-model: 'aurapassport:scan_army'
+    organization: 'army'
+    organization-name: 'Министерство обороны РФ'
+    permission: 'aurapassport.police'
+    cooldown-seconds: 3
+    aliases: [армия, военный, army, военкомат]
+  fsb:
+    title: '<#E8CF96>Сканер ФСБ'
+    name: '<#E8CF96>Сканер удостоверений ФСБ'
+    item-model: 'aurapassport:scan_fsb'
+    organization: 'fsb'
+    organization-name: 'ФСБ России'
+    permission: 'aurapassport.police'
+    cooldown-seconds: 3
+    aliases: [фсб, fsb]
+  fso:
+    title: '<#E3E9F2>Сканер ФСО'
+    name: '<#E3E9F2>Сканер удостоверений ФСО'
+    item-model: 'aurapassport:scan_fso'
+    organization: 'fso'
+    organization-name: 'ФСО России'
+    permission: 'aurapassport.police'
+    cooldown-seconds: 3
+    aliases: [фсо, fso]
+  prosecutor:
+    title: '<#E8CF96>Сканер прокуратуры'
+    name: '<#E8CF96>Сканер удостоверений прокуратуры'
+    item-model: 'aurapassport:scan_prosecutor'
+    organization: 'prosecutor'
+    organization-name: 'Генеральная прокуратура'
+    permission: 'aurapassport.police'
+    cooldown-seconds: 3
+    aliases: [прокуратура, prosecutor]
+  court:
+    title: '<#E8CF96>Сканер суда'
+    name: '<#E8CF96>Сканер удостоверений суда'
+    item-model: 'aurapassport:scan_court'
+    organization: 'court'
+    organization-name: 'Судебная система'
+    permission: 'aurapassport.police'
+    cooldown-seconds: 3
+    aliases: [суд, court]
+  rosgvardia:
+    title: '<#E8CF96>Сканер Росгвардии'
+    name: '<#E8CF96>Сканер удостоверений Росгвардии'
+    item-model: 'aurapassport:scan_rosgvardia'
+    organization: 'rosgvardia'
+    organization-name: 'Росгвардия'
+    permission: 'aurapassport.police'
+    cooldown-seconds: 3
+    aliases: [росгвардия, rosgvardia]
+  mchs:
+    title: '<#F2A568>Сканер МЧС'
+    name: '<#F2A568>Сканер удостоверений МЧС'
+    item-model: 'aurapassport:scan_mchs'
+    organization: 'mchs'
+    organization-name: 'МЧС России'
+    permission: 'aurapassport.police'
+    cooldown-seconds: 3
+    aliases: [мчс, mchs]
+  customs:
+    title: '<#E8D896>Сканер таможни'
+    name: '<#E8D896>Сканер удостоверений таможни'
+    item-model: 'aurapassport:scan_customs'
+    organization: 'customs'
+    organization-name: 'ФТС России'
+    permission: 'aurapassport.police'
+    cooldown-seconds: 3
+    aliases: [таможня, customs]
+  investigator:
+    title: '<#E8CF96>Сканер СК'
+    name: '<#E8CF96>Сканер удостоверений Следственного комитета'
+    item-model: 'aurapassport:scan_investigator'
+    organization: 'investigator'
+    organization-name: 'Следственный комитет'
+    permission: 'aurapassport.police'
+    cooldown-seconds: 3
+    aliases: [ск, investigator]
+  fsin:
+    title: '<#E3E9F2>Сканер ФСИН'
+    name: '<#E3E9F2>Сканер удостоверений ФСИН'
+    item-model: 'aurapassport:scan_fsin'
+    organization: 'fsin'
+    organization-name: 'ФСИН России'
+    permission: 'aurapassport.police'
+    cooldown-seconds: 3
+    aliases: [фсин, fsin]
+

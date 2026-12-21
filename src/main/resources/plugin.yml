@@ -1,0 +1,27 @@
+name: AuraPassport
+version: '${version}'
+main: ru.auracode.aurapassport.AuraPassport
+api-version: '1.21'
+authors: [AuraCode]
+description: 'Документы для RP-серверов: паспорт, военный билет, удостоверения ведомств — заполнение через чат, GUI с фото скина, показ и требование документов'
+
+commands:
+  passport:
+    description: Документы игрока — открыть, заполнить, выдать, показать, потребовать
+    usage: /passport [create|edit|show|demand|check|give|docs|close|reload]
+    aliases: [pass, docs, паспорт]
+    permission: aurapassport.use
+
+permissions:
+  aurapassport.use:
+    description: Доступ к команде /passport и оформлению паспорта
+    default: true
+  aurapassport.show:
+    description: Показывать свой паспорт другим игрокам
+    default: true
+  aurapassport.police:
+    description: Требовать и проверять документы у игроков
+    default: op
+  aurapassport.admin:
+    description: Перезагрузка конфигурации AuraPassport и выдача документов другим игрокам
+    default: op

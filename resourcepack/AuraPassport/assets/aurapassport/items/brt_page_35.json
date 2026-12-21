@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "aurapassport:item/brt_page_35"
+  },
+  "oversized_in_gui": true
+}
