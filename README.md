@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/avatar.png" width="230" alt="AuraPassport">
+
 # 🪪 AuraPassport
 
 **Документы для RP-серверов от студии AuraCode** — открытый плагин для Paper 1.21.x.

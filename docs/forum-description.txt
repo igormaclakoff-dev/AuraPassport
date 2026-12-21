@@ -1,0 +1,342 @@
+[CENTER][SIZE=6][B][COLOR=#FBBF24]AuraPassport[/COLOR][/B][/SIZE]
+[SIZE=4][COLOR=#CBD5E1]Документы для RP-серверов: паспорт, военный билет и удостоверения ведомств — заполнение через чат, пиксельный GUI с фото скина, показ, требование и проверка документов для Paper 1.21.x[/COLOR][/SIZE]
+[SIZE=2][COLOR=#9E9E9E]Студия AuraCode (IgMacla)
+
+Версия 1.0.0 · Paper 1.21.x · Java 21+ · Лицензия MIT[/COLOR][/SIZE][/CENTER]
+
+[HR][/HR]
+[CENTER][SIZE=5][B][COLOR=#FBBF24]Описание[/COLOR][/B][/SIZE][/CENTER]
+
+[COLOR=#E0E0E0]AuraPassport — это система документов для ролевых Paper-серверов. Игрок проходит пошаговое заполнение через чат, после чего получает оформленный документ: паспорт, военный билет, удостоверение ведомства, водительское удостоверение или справку. Документ открывается как пиксельное сундук-меню с фотографией владельца (голова скина), полями-иконками и подсказками со значениями. Документы можно показывать другим игрокам, требовать и проверять их у игроков, выдавать администрацией, а сотрудникам ведомств — проверять через сканеры документов. Внешний вид страниц, обложек и сканеров задаётся ресурспаком AuraPassport-ResourcePack.zip. Все документы, сканеры, GUI, мастер, проверки и сообщения настраиваются в config.yml с поддержкой MiniMessage, HEX и RGB.[/COLOR]
+
+[HR][/HR]
+[CENTER][SIZE=5][B][COLOR=#FBBF24]Возможности[/COLOR][/B][/SIZE][/CENTER]
+
+[LIST]
+[*][B][COLOR=#38BDF8]20 видов документов[/COLOR][/B] — паспорт, военный билет, удостоверения МВД, ФСБ, ФСО, прокуратуры, суда, адвоката, Росгвардии, МЧС, таможни, Следственного комитета и ФСИН, водительское удостоверение, заграничный паспорт, диплом, аттестат, трудовая книжка, медицинская справка и свидетельство о рождении.
+[*][B][COLOR=#38BDF8]Заполнение через чат[/COLOR][/B] — пошаговый мастер запрашивает ФИО, возраст, пол и служебные данные, проверяет ввод по шаблонам и сохраняет документ в passports.yml.
+[*][B][COLOR=#38BDF8]Автозапуск при входе[/COLOR][/B] — игроку без паспорта при входе на сервер автоматически предлагается заполнить документ (настраивается в секции join).
+[*][B][COLOR=#38BDF8]Пиксельный GUI документа[/COLOR][/B] — сундук-меню 9×5 с нарисованной страницей: фото владельца (голова скина) в рамке, поля-иконки с данными при наведении, номер, статус и кнопка закрытия.
+[*][B][COLOR=#38BDF8]Предметы-документы[/COLOR][/B] — обложки и страницы с собственными моделями и градиентными названиями; ПКМ документом открывает его GUI.
+[*][B][COLOR=#38BDF8]Показ документов[/COLOR][/B] — /passport show и /passport present показывают документ выбранному игроку; получатель может подтвердить показ или отказаться (/passport refuse).
+[*][B][COLOR=#38BDF8]Требование и проверка[/COLOR][/B] — сотрудник запрашивает документы командой /passport demand (таймаут настраивается), а затем проверяет их через /passport check.
+[*][B][COLOR=#38BDF8]Сканеры документов[/COLOR][/B] — 11 ведомственных сканеров-предметов (/passport scanner id): ПКМ по игроку открывает окно проверки с вердиктом — действителен, просрочен, не выдавался, чужое ведомство, другой владелец, а также задержкой сканирования.
+[*][B][COLOR=#38BDF8]Оформление AuraCode[/COLOR][/B] — MiniMessage с HEX/RGB и поддержкой &#RRGGBB, палитра 60-30-10: основной текст #CBD5E1, структурный #64748B, инфо #38BDF8, успех #4ADE80, ошибка #F87171, акцент #FBBF24. Курсив не используется, все тексты начинаются с заглавной буквы.
+[*][B][COLOR=#38BDF8]Полная настройка[/COLOR][/B] — документы, сканеры, GUI, мастер, проверки и все сообщения вынесены в config.yml.
+[/LIST]
+
+[HR][/HR]
+[CENTER][SIZE=5][B][COLOR=#FBBF24]Команды[/COLOR][/B][/SIZE][/CENTER]
+
+[TABLE]
+[TR]
+[TD][B][COLOR=#FBBF24]Команда[/COLOR][/B][/TD]
+[TD][B][COLOR=#FBBF24]Описание[/COLOR][/B][/TD]
+[TD][B][COLOR=#FBBF24]Право[/COLOR][/B][/TD]
+[/TR]
+[TR]
+[TD]/passport[/TD]
+[TD]Открыть свой документ или запустить заполнение, если его нет[/TD]
+[TD]aurapassport.use[/TD]
+[/TR]
+[TR]
+[TD]/passport create[/TD]
+[TD]Заполнить паспорт через чат[/TD]
+[TD]aurapassport.use[/TD]
+[/TR]
+[TR]
+[TD]/passport edit[/TD]
+[TD]Изменить данные документа[/TD]
+[TD]aurapassport.use[/TD]
+[/TR]
+[TR]
+[TD]/passport confirm · /passport cancel[/TD]
+[TD]Подтвердить или отменить заполнение[/TD]
+[TD]aurapassport.use[/TD]
+[/TR]
+[TR]
+[TD]/passport gender male|female[/TD]
+[TD]Указать пол при заполнении[/TD]
+[TD]aurapassport.use[/TD]
+[/TR]
+[TR]
+[TD]/passport show [игрок][/TD]
+[TD]Показать свой документ игроку[/TD]
+[TD]aurapassport.show[/TD]
+[/TR]
+[TR]
+[TD]/passport demand <игрок>[/TD]
+[TD]Потребовать документы у игрока[/TD]
+[TD]aurapassport.police[/TD]
+[/TR]
+[TR]
+[TD]/passport present · /passport refuse[/TD]
+[TD]Предъявить документ или отказаться[/TD]
+[TD]aurapassport.use[/TD]
+[/TR]
+[TR]
+[TD]/passport check <игрок> [документ][/TD]
+[TD]Проверить документы игрока[/TD]
+[TD]aurapassport.police[/TD]
+[/TR]
+[TR]
+[TD]/passport give <документ> [игрок] [rank=...] [pos=...][/TD]
+[TD]Выдать документ себе или игроку[/TD]
+[TD]aurapassport.admin[/TD]
+[/TR]
+[TR]
+[TD]/passport docs[/TD]
+[TD]Список всех документов и их id[/TD]
+[TD]aurapassport.use[/TD]
+[/TR]
+[TR]
+[TD]/passport scanner <id> [игрок][/TD]
+[TD]Выдать сканер ведомства[/TD]
+[TD]aurapassport.police[/TD]
+[/TR]
+[TR]
+[TD]/passport scanners[/TD]
+[TD]Список сканеров и их id[/TD]
+[TD]aurapassport.use[/TD]
+[/TR]
+[TR]
+[TD]/passport scan <игрок>[/TD]
+[TD]Отсканировать документы сканером в руке[/TD]
+[TD]aurapassport.police[/TD]
+[/TR]
+[TR]
+[TD]/passport close[/TD]
+[TD]Закрыть открытый документ[/TD]
+[TD]aurapassport.use[/TD]
+[/TR]
+[TR]
+[TD]/passport reload[/TD]
+[TD]Перечитать конфигурацию[/TD]
+[TD]aurapassport.admin[/TD]
+[/TR]
+[/TABLE]
+
+[COLOR=#E0E0E0]Алиасы команды: /pass, /docs, /паспорт. Поддерживается Tab-дополнение: подкоманды, id документов и сканеров, звания, должности и имена игроков.[/COLOR]
+
+[HR][/HR]
+[CENTER][SIZE=5][B][COLOR=#FBBF24]Права[/COLOR][/B][/SIZE][/CENTER]
+
+[TABLE]
+[TR]
+[TD][B][COLOR=#FBBF24]Право[/COLOR][/B][/TD]
+[TD][B][COLOR=#FBBF24]Описание[/COLOR][/B][/TD]
+[TD][B][COLOR=#FBBF24]По умолчанию[/COLOR][/B][/TD]
+[/TR]
+[TR]
+[TD]aurapassport.use[/TD]
+[TD]Доступ к команде /passport и оформлению документов[/TD]
+[TD]true[/TD]
+[/TR]
+[TR]
+[TD]aurapassport.show[/TD]
+[TD]Показывать свой документ другим игрокам[/TD]
+[TD]true[/TD]
+[/TR]
+[TR]
+[TD]aurapassport.police[/TD]
+[TD]Требовать, проверять документы и получать сканеры[/TD]
+[TD]op[/TD]
+[/TR]
+[TR]
+[TD]aurapassport.admin[/TD]
+[TD]Перезагрузка конфигурации и выдача документов другим игрокам[/TD]
+[TD]op[/TD]
+[/TR]
+[/TABLE]
+
+[HR][/HR]
+[CENTER][SIZE=5][B][COLOR=#FBBF24]Документы[/COLOR][/B][/SIZE][/CENTER]
+
+[TABLE]
+[TR]
+[TD][B][COLOR=#FBBF24]Id[/COLOR][/B][/TD]
+[TD][B][COLOR=#FBBF24]Документ[/COLOR][/B][/TD]
+[TD][B][COLOR=#FBBF24]Ведомство[/COLOR][/B][/TD]
+[/TR]
+[TR]
+[TD]passport[/TD]
+[TD]Паспорт[/TD]
+[TD]Российская Федерация[/TD]
+[/TR]
+[TR]
+[TD]military[/TD]
+[TD]Военный билет[/TD]
+[TD]Министерство обороны РФ[/TD]
+[/TR]
+[TR]
+[TD]police[/TD]
+[TD]Удостоверение МВД[/TD]
+[TD]МВД России[/TD]
+[/TR]
+[TR]
+[TD]fsb[/TD]
+[TD]Удостоверение ФСБ[/TD]
+[TD]ФСБ России[/TD]
+[/TR]
+[TR]
+[TD]fso[/TD]
+[TD]Удостоверение ФСО[/TD]
+[TD]ФСО России[/TD]
+[/TR]
+[TR]
+[TD]prosecutor[/TD]
+[TD]Удостоверение прокуратуры[/TD]
+[TD]Генеральная прокуратура РФ[/TD]
+[/TR]
+[TR]
+[TD]court[/TD]
+[TD]Удостоверение судьи[/TD]
+[TD]Судебный департамент[/TD]
+[/TR]
+[TR]
+[TD]lawyer[/TD]
+[TD]Удостоверение адвоката[/TD]
+[TD]Адвокатская палата[/TD]
+[/TR]
+[TR]
+[TD]driver[/TD]
+[TD]Водительское удостоверение[/TD]
+[TD]ГИБДД МВД России[/TD]
+[/TR]
+[TR]
+[TD]foreign[/TD]
+[TD]Заграничный паспорт[/TD]
+[TD]МИД России[/TD]
+[/TR]
+[TR]
+[TD]rosgvardia[/TD]
+[TD]Удостоверение Росгвардии[/TD]
+[TD]Росгвардия[/TD]
+[/TR]
+[TR]
+[TD]mchs[/TD]
+[TD]Удостоверение МЧС[/TD]
+[TD]МЧС России[/TD]
+[/TR]
+[TR]
+[TD]customs[/TD]
+[TD]Удостоверение таможни[/TD]
+[TD]ФТС России[/TD]
+[/TR]
+[TR]
+[TD]investigator[/TD]
+[TD]Удостоверение Следственного комитета[/TD]
+[TD]СК России[/TD]
+[/TR]
+[TR]
+[TD]fsin[/TD]
+[TD]Удостоверение ФСИН[/TD]
+[TD]ФСИН России[/TD]
+[/TR]
+[TR]
+[TD]diploma[/TD]
+[TD]Диплом[/TD]
+[TD]Учебное заведение[/TD]
+[/TR]
+[TR]
+[TD]certificate[/TD]
+[TD]Аттестат[/TD]
+[TD]Учебное заведение[/TD]
+[/TR]
+[TR]
+[TD]workbook[/TD]
+[TD]Трудовая книжка[/TD]
+[TD]Работодатель[/TD]
+[/TR]
+[TR]
+[TD]medical[/TD]
+[TD]Медицинская справка[/TD]
+[TD]Медицинское учреждение[/TD]
+[/TR]
+[TR]
+[TD]birth[/TD]
+[TD]Свидетельство о рождении[/TD]
+[TD]ЗАГС[/TD]
+[/TR]
+[/TABLE]
+
+[COLOR=#E0E0E0]Документы описываются в секции documents файла config.yml: title, organization, organization-name, name, item-model, model-prefix, number-format, aliases, lore, gui.title, ranks, positions, default-rank, default-position и список полей fields.[/COLOR]
+
+[HR][/HR]
+[CENTER][SIZE=5][B][COLOR=#FBBF24]Сканеры документов[/COLOR][/B][/SIZE][/CENTER]
+
+[LIST]
+[*][B][COLOR=#38BDF8]Выдача сканера[/COLOR][/B] — /passport scanner <id> [игрок] выдаёт ведомственный сканер-предмет; список id — /passport scanners.
+[*][B][COLOR=#38BDF8]Проверка[/COLOR][/B] — ПКМ по игроку со сканером в руке открывает окно проверки; также работает /passport scan <игрок>.
+[*][B][COLOR=#38BDF8]Вердикты[/COLOR][/B] — документ действителен · срок действия истёк · документ не выдавался · документ не принадлежит ведомству · документ принадлежит другому игроку.
+[*][B][COLOR=#38BDF8]Задержка[/COLOR][/B] — между сканированиями действует кулдаун (cooldown-seconds, по умолчанию 3 секунды).
+[/LIST]
+
+[COLOR=#E0E0E0]Доступные сканеры: police (МВД), army (Минобороны), fsb (ФСБ), fso (ФСО), prosecutor (прокуратура), court (суд), rosgvardia (Росгвардия), mchs (МЧС), customs (таможня), investigator (СК), fsin (ФСИН). Секция scanners в config.yml задаёт название, модель предмета, ведомство, право, кулдаун и псевдонимы.[/COLOR]
+
+[HR][/HR]
+[CENTER][SIZE=5][B][COLOR=#FBBF24]Ресурспак[/COLOR][/B][/SIZE][/CENTER]
+
+[COLOR=#E0E0E0]Для отображения пиксельных страниц документов, обложек и сканеров используется ресурспак AuraPassport-ResourcePack.zip. Без ресурспака плагин работает, но предметы и GUI будут выглядеть ванильными.[/COLOR]
+
+[LIST=1]
+[*]Скачайте AuraPassport-ResourcePack.zip из раздела Releases репозитория.
+[*]Положите архив в папку resourcepacks вашего Minecraft 1.21.7 и включите его в настройках.
+[*]Перезапустите игру, если ресурспак уже был открыт при копировании.
+[/LIST]
+
+[HR][/HR]
+[CENTER][SIZE=5][B][COLOR=#FBBF24]Установка[/COLOR][/B][/SIZE][/CENTER]
+
+[LIST=1]
+[*]Скачайте AuraPassport-1.0.0.jar из раздела Releases.
+[*]Положите jar в папку plugins вашего Paper-сервера.
+[*]Перезапустите сервер — плагин создаст plugins/AuraPassport/config.yml.
+[*]Установите ресурспак AuraPassport-ResourcePack.zip на клиенты игроков.
+[*]При необходимости настройте документы, сканеры, GUI и права в config.yml.
+[/LIST]
+
+[HR][/HR]
+[CENTER][SIZE=5][B][COLOR=#FBBF24]Как это работает[/COLOR][/B][/SIZE][/CENTER]
+
+[LIST=1]
+[*]Игрок вводит /passport или заходит на сервер — мастер в чате пошагово спрашивает ФИО, возраст, пол и данные документа, проверяя ввод.
+[*]После подтверждения (/passport confirm) данные сохраняются в passports.yml и выдаётся предмет-документ.
+[*]ПКМ по документу открывает пиксельный GUI: фото владельца в рамке, поля-иконки со значениями, номер и статус.
+[*]Показ документа (/passport show) отправляет документ другому игроку; тот может подтвердить показ или отказаться.
+[*]Сотрудник с правом aurapassport.police требует документы (/passport demand), проверяет их (/passport check) или сканирует сканером — результат показывается в окне проверки.
+[/LIST]
+
+[HR][/HR]
+[CENTER][SIZE=5][B][COLOR=#FBBF24]Конфигурация[/COLOR][/B][/SIZE][/CENTER]
+
+[LIST]
+[*][B][COLOR=#38BDF8]documents[/COLOR][/B] — описание всех 20 документов: название, ведомство, модель, формат номера, псевдонимы, звания, должности и поля.
+[*][B][COLOR=#38BDF8]scanners[/COLOR][/B] — ведомственные сканеры документов: название, модель, ведомство, право и кулдаун.
+[*][B][COLOR=#38BDF8]gui и scanner-gui[/COLOR][/B] — заголовки, подписи полей и подсказки GUI документа и окна сканера.
+[*][B][COLOR=#38BDF8]join[/COLOR][/B] — автозапуск заполнения при входе, задержка и пропуск игроков с готовым паспортом.
+[*][B][COLOR=#38BDF8]wizard и validation[/COLOR][/B] — слова отмены и правила проверки ФИО, возраста и пола.
+[*][B][COLOR=#38BDF8]passport, police, show[/COLOR][/B] — формат номера, предмет паспорта, таймаут требования и пауза между показами.
+[*][B][COLOR=#38BDF8]messages[/COLOR][/B] — все тексты плагина с поддержкой MiniMessage, HEX и записи &#RRGGBB.
+[/LIST]
+
+[HR][/HR]
+[CENTER][SIZE=5][B][COLOR=#FBBF24]Требования[/COLOR][/B][/SIZE][/CENTER]
+
+[LIST]
+[*]Paper 1.21.x (api-version 1.21)
+[*]Java 21+
+[*]Клиент Minecraft 1.21.7 для ресурспака
+[*]Мягкие зависимости: нет
+[/LIST]
+
+[HR][/HR]
+[CENTER][SIZE=5][B][COLOR=#FBBF24]Сборка из исходников[/COLOR][/B][/SIZE][/CENTER]
+
+[CODE]gradle build[/CODE]
+
+[COLOR=#E0E0E0]Готовый jar появится в build/libs/AuraPassport-1.0.0.jar.[/COLOR]
+
+[HR][/HR]
+[CENTER][COLOR=#9E9E9E]Исходный код: [URL='https://github.com/igormaclakoff-dev/AuraPassport']GitHub - igormaclakoff-dev/AuraPassport: Плагин для Paper 1.21.x: документы для RP-серверов — 20 видов документов, заполнение через чат, пиксельный GUI с фото скина, показ, требование и проверка документов. Студия AuraCode (IgMacla).[/URL]
+Сделано студией [B][COLOR=#FBBF24]AuraCode[/COLOR][/B] (IgMacla) с ❤️[/COLOR][/CENTER]
