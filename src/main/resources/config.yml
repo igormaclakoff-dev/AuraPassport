@@ -1055,7 +1055,7 @@ messages:
     get-missing: '<#FBBF24>› <#CBD5E1>Сначала оформите паспорт командой <#38BDF8>/passport<#CBD5E1>.'
     stale: '<#F87171>› <#CBD5E1>Документ устарел: паспорт не найден.'
   doc:
-    unknown: '<#F87171>› <#CBD5E1>Документ <#38BDF8>{doc} <#CBD5E1>не найден. Список: <#38BDF8>/passport docs<#CBD5E1>.'
+    unknown: '<#F87171>› <#CBD5E1>Документ <#38BDF8>{doc} <#CBD5E1>не найден.'
     disabled: '<#F87171>› <#CBD5E1>Документ <#38BDF8>{doc} <#CBD5E1>сейчас отключён.'
   docs:
     header: '<#64748B>────────── <#FBBF24>Документы <#64748B>──────────'

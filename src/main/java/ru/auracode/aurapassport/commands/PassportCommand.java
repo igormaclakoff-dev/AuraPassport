@@ -27,8 +27,10 @@ import java.util.Map;
 import java.util.UUID;
 
 public class PassportCommand implements CommandExecutor, TabCompleter {
-    private static final List<String> SUBCOMMANDS = Arrays.asList(
-            "create", "edit", "show", "demand", "check", "item", "give", "docs", "scanner", "scanners", "scan", "pack", "close", "cancel", "reload");
+    private static final List<String> STAFF_SUBCOMMANDS = Arrays.asList(
+            "demand", "check", "scan", "scanner", "scanners", "docs");
+    private static final List<String> ADMIN_SUBCOMMANDS = Arrays.asList(
+            "give", "docs", "reload", "scanner", "scanners");
     private final AuraPassport plugin;
     private final Map<UUID, Long> showCooldowns = new HashMap<>();
 
@@ -128,6 +130,9 @@ public class PassportCommand implements CommandExecutor, TabCompleter {
         if (!(sender instanceof Player player)) {
             return;
         }
+        if (!this.hasPermission(player, "aurapassport.use")) {
+            return;
+        }
         if (args.length < 2) {
             return;
         }
@@ -201,7 +206,7 @@ public class PassportCommand implements CommandExecutor, TabCompleter {
             this.send(sender, "messages.player-only", "<#F87171>› <#CBD5E1>Команда доступна только игрокам.");
             return;
         }
-        if (!this.hasPermission(officer, "aurapassport.police")) {
+        if (!this.hasStaffPermission(officer)) {
             return;
         }
         if (args.length < 2) {
@@ -300,6 +305,9 @@ public class PassportCommand implements CommandExecutor, TabCompleter {
         if (!(sender instanceof Player target)) {
             return;
         }
+        if (!this.hasPermission(target, "aurapassport.use")) {
+            return;
+        }
         if (args.length < 2) {
             return;
         }
@@ -329,7 +337,7 @@ public class PassportCommand implements CommandExecutor, TabCompleter {
             this.send(sender, "messages.player-only", "<#F87171>› <#CBD5E1>Команда доступна только игрокам.");
             return;
         }
-        if (!this.hasPermission(officer, "aurapassport.police")) {
+        if (!this.hasStaffPermission(officer)) {
             return;
         }
         if (args.length < 2) {
@@ -369,7 +377,11 @@ public class PassportCommand implements CommandExecutor, TabCompleter {
             this.send(sender, "messages.player-only", "<#F87171>› <#CBD5E1>Команда доступна только игрокам.");
             return;
         }
-        if (!this.hasPermission(player, "aurapassport.use")) {
+        if (args.length < 2) {
+            if (!this.hasPermission(player, "aurapassport.use")) {
+                return;
+            }
+        } else if (!this.hasPermission(player, "aurapassport.admin")) {
             return;
         }
         DocumentType doc;
@@ -435,6 +447,9 @@ public class PassportCommand implements CommandExecutor, TabCompleter {
     }
 
     private void handleDocs(CommandSender sender) {
+        if (!this.hasStaffPermission(sender)) {
+            return;
+        }
         this.send(sender, "messages.docs.header",
                 "<#64748B>────────── <#FBBF24>Документы <#64748B>──────────");
         for (DocumentType doc : this.plugin.getDocuments().all()) {
@@ -447,6 +462,9 @@ public class PassportCommand implements CommandExecutor, TabCompleter {
     private void handleScanner(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
             this.send(sender, "messages.player-only", "<#F87171>› <#CBD5E1>Команда доступна только игрокам.");
+            return;
+        }
+        if (!this.hasStaffPermission(player)) {
             return;
         }
         if (args.length < 2) {
@@ -487,6 +505,9 @@ public class PassportCommand implements CommandExecutor, TabCompleter {
     }
 
     private void handleScanners(CommandSender sender) {
+        if (!this.hasStaffPermission(sender)) {
+            return;
+        }
         this.send(sender, "messages.scanner.header",
                 "<#64748B>────────── <#FBBF24>Сканеры <#64748B>──────────");
         for (ScannerType s : this.plugin.getScanners().all()) {
@@ -499,6 +520,9 @@ public class PassportCommand implements CommandExecutor, TabCompleter {
     private void handleScan(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
             this.send(sender, "messages.player-only", "<#F87171>› <#CBD5E1>Команда доступна только игрокам.");
+            return;
+        }
+        if (!this.hasStaffPermission(player)) {
             return;
         }
         if (args.length < 2) {
@@ -625,11 +649,48 @@ public class PassportCommand implements CommandExecutor, TabCompleter {
         return false;
     }
 
+    private boolean hasStaffPermission(CommandSender sender) {
+        if (sender.hasPermission("aurapassport.police") || sender.hasPermission("aurapassport.admin")) {
+            return true;
+        }
+        this.send(sender, "messages.no-permission", "<#F87171>› <#CBD5E1>Недостаточно прав.");
+        return false;
+    }
+
+    private static boolean isStaff(CommandSender sender) {
+        return sender.hasPermission("aurapassport.police") || sender.hasPermission("aurapassport.admin");
+    }
+
+    private static List<String> visibleSubcommands(CommandSender sender) {
+        List<String> list = new ArrayList<>();
+        if (sender.hasPermission("aurapassport.use")) {
+            list.add("create");
+            list.add("edit");
+            if (sender.hasPermission("aurapassport.show")) {
+                list.add("show");
+            }
+            list.add("item");
+            list.add("pack");
+            list.add("close");
+        }
+        if (isStaff(sender)) {
+            list.addAll(STAFF_SUBCOMMANDS);
+        }
+        if (sender.hasPermission("aurapassport.admin")) {
+            list.addAll(ADMIN_SUBCOMMANDS);
+        }
+        return new ArrayList<>(new java.util.LinkedHashSet<>(list));
+    }
+
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        boolean admin = sender.hasPermission("aurapassport.admin");
+        boolean staff = isStaff(sender);
+        boolean showPerm = sender.hasPermission("aurapassport.show");
+        boolean usePerm = sender.hasPermission("aurapassport.use");
         if (args.length == 1) {
             List<String> completions = new ArrayList<>();
-            StringUtil.copyPartialMatches(args[0], SUBCOMMANDS, completions);
+            StringUtil.copyPartialMatches(args[0], visibleSubcommands(sender), completions);
             Collections.sort(completions);
             return completions;
         }
@@ -637,14 +698,15 @@ public class PassportCommand implements CommandExecutor, TabCompleter {
         String sub = args[0].toLowerCase(Locale.ROOT);
         boolean giveSub = sub.equals("give") || sub.equals("item") || sub.equals("doc")
                 || sub.equals("выдать") || sub.equals("получить");
-        boolean viewSub = sub.equals("show") || sub.equals("показать")
-                || sub.equals("check") || sub.equals("inspect") || sub.equals("проверить");
+        boolean showSub = sub.equals("show") || sub.equals("показать");
+        boolean checkSub = sub.equals("check") || sub.equals("inspect") || sub.equals("проверить");
+        boolean demandSub = sub.equals("demand") || sub.equals("require") || sub.equals("требовать");
         boolean scannerSub = sub.equals("scanner") || sub.equals("сканер");
         boolean scanSub = sub.equals("scan") || sub.equals("сканировать");
         boolean packSub = sub.equals("pack") || sub.equals("resourcepack") || sub.equals("rp")
                 || sub.equals("пак") || sub.equals("ресурспак");
         if (packSub) {
-            if (args.length == 2) {
+            if (usePerm && args.length == 2) {
                 StringUtil.copyPartialMatches(args[1], Arrays.asList("on", "off", "send", "status"), completions);
                 Collections.sort(completions);
                 return completions;
@@ -657,13 +719,25 @@ public class PassportCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 2) {
             if (giveSub) {
-                StringUtil.copyPartialMatches(args[1], this.plugin.getDocuments().ids(), completions);
+                if (admin) {
+                    StringUtil.copyPartialMatches(args[1], this.plugin.getDocuments().ids(), completions);
+                }
             } else if (scannerSub) {
-                StringUtil.copyPartialMatches(args[1], this.plugin.getScanners().ids(), completions);
-            } else if (viewSub || scanSub || sub.equals("demand") || sub.equals("require") || sub.equals("требовать")) {
-                StringUtil.copyPartialMatches(args[1], names, completions);
+                if (staff) {
+                    StringUtil.copyPartialMatches(args[1], this.plugin.getScanners().ids(), completions);
+                }
+            } else if (checkSub || demandSub || scanSub) {
+                if (staff) {
+                    StringUtil.copyPartialMatches(args[1], names, completions);
+                }
+            } else if (showSub) {
+                if (showPerm) {
+                    StringUtil.copyPartialMatches(args[1], names, completions);
+                }
             } else if (sub.equals("gender")) {
-                StringUtil.copyPartialMatches(args[1], Arrays.asList("male", "female"), completions);
+                if (usePerm) {
+                    StringUtil.copyPartialMatches(args[1], Arrays.asList("male", "female"), completions);
+                }
             }
             Collections.sort(completions);
             return completions;
@@ -671,6 +745,9 @@ public class PassportCommand implements CommandExecutor, TabCompleter {
         if (args.length >= 3) {
             String last = args[args.length - 1];
             if (giveSub) {
+                if (!admin) {
+                    return Collections.emptyList();
+                }
                 DocumentType doc = this.plugin.getDocuments().resolve(args[1]);
                 List<String> options = new ArrayList<>();
                 if (doc != null) {
@@ -686,13 +763,24 @@ public class PassportCommand implements CommandExecutor, TabCompleter {
                 Collections.sort(completions);
                 return completions;
             }
-            if (scannerSub || scanSub) {
-                StringUtil.copyPartialMatches(last, names, completions);
+            if (scannerSub) {
+                if (admin) {
+                    StringUtil.copyPartialMatches(last, names, completions);
+                }
                 Collections.sort(completions);
                 return completions;
             }
-            if (viewSub && args.length == 3) {
-                StringUtil.copyPartialMatches(last, this.plugin.getDocuments().ids(), completions);
+            if (scanSub) {
+                if (staff) {
+                    StringUtil.copyPartialMatches(last, names, completions);
+                }
+                Collections.sort(completions);
+                return completions;
+            }
+            if (args.length == 3 && (checkSub || showSub)) {
+                if ((checkSub && staff) || (showSub && showPerm)) {
+                    StringUtil.copyPartialMatches(last, this.plugin.getDocuments().ids(), completions);
+                }
                 Collections.sort(completions);
                 return completions;
             }

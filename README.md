@@ -51,19 +51,20 @@
 | `/passport confirm` / `cancel` | Подтвердить или отменить заполнение | `aurapassport.use` |
 | `/passport gender <male\|female>` | Указать пол при заполнении | `aurapassport.use` |
 | `/passport show [игрок]` | Показать свой документ игроку | `aurapassport.show` |
-| `/passport demand <игрок>` | Потребовать документы у игрока | `aurapassport.police` |
+| `/passport demand <игрок>` | Потребовать документы у игрока | `aurapassport.police` / `aurapassport.admin` |
 | `/passport present` / `refuse` | Предъявить документ или отказаться | `aurapassport.use` |
-| `/passport check <игрок> [документ]` | Проверить документы игрока | `aurapassport.police` |
-| `/passport give <документ> [игрок] [rank=...] [pos=...]` | Выдать документ себе или игроку | `aurapassport.admin` |
-| `/passport docs` | Список всех документов и их id | `aurapassport.use` |
-| `/passport scanner <id> [игрок]` | Выдать сканер ведомства | `aurapassport.police` |
-| `/passport scanners` | Список сканеров и их id | `aurapassport.use` |
-| `/passport scan <игрок>` | Отсканировать документы сканером в руке | `aurapassport.police` |
+| `/passport check <игрок> [документ]` | Проверить документы игрока | `aurapassport.police` / `aurapassport.admin` |
+| `/passport item` | Получить предмет своего паспорта | `aurapassport.use` |
+| `/passport give <документ> [игрок] [rank=...] [pos=...]` | Выдать документ себе или игроку с параметрами | `aurapassport.admin` |
+| `/passport docs` | Список всех документов и их id | `aurapassport.police` / `aurapassport.admin` |
+| `/passport scanner <id> [игрок]` | Выдать сканер ведомства (другому игроку — только администратор) | `aurapassport.police` / `aurapassport.admin` |
+| `/passport scanners` | Список сканеров и их id | `aurapassport.police` / `aurapassport.admin` |
+| `/passport scan <игрок>` | Отсканировать документы сканером в руке | `aurapassport.police` / `aurapassport.admin` |
 | `/passport pack [on\|off\|send\|status]` | Включить/выключить автозагрузку ресурспака при входе, загрузить пак сейчас или посмотреть статус; без аргумента переключает автозагрузку | `aurapassport.use` |
 | `/passport close` | Закрыть открытый документ | `aurapassport.use` |
 | `/passport reload` | Перечитать конфигурацию | `aurapassport.admin` |
 
-**Алиасы:** `/pass`, `/docs`, `/паспорт`. Команды поддерживают Tab-дополнение: подкоманды, id документов и сканеров, звания, должности и имена игроков.
+**Алиасы:** `/pass`, `/docs`, `/паспорт`. Tab-дополнение учитывает права: обычный игрок видит только `create`, `edit`, `show`, `item`, `pack`, `close`; полицейские подкоманды (`demand`, `check`, `scan`, `scanner`, `scanners`, `docs`) появляются при праве `aurapassport.police`, администраторские (`give`, `docs`, `reload`, `scanner`, `scanners`) — при `aurapassport.admin`. Служебные `confirm`, `cancel`, `gender`, `present`, `refuse` работают по кнопкам и в подсказках не показываются. Скрытые подкоманды при вводе вручную без права отвечают «Недостаточно прав».
 
 ---
 
@@ -73,8 +74,8 @@
 |---|---|---|
 | `aurapassport.use` | Доступ к команде `/passport` и оформлению документов | `true` |
 | `aurapassport.show` | Показывать свой документ другим игрокам | `true` |
-| `aurapassport.police` | Требовать, проверять документы и получать сканеры | `op` |
-| `aurapassport.admin` | Перезагрузка конфигурации и выдача документов другим игрокам | `op` |
+| `aurapassport.police` | Требовать и проверять документы, сканировать, получать сканеры, списки документов и сканеров | `op` |
+| `aurapassport.admin` | Выдача документов и сканеров другим игрокам (`/passport give`), `/passport docs`, `/passport reload`, полный доступ к служебным подкомандам | `op` |
 
 ---
 
